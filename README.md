@@ -1,8 +1,8 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="sslq - Post-Quantum Cryptographic Inventory" width="100%">
+  <img src="assets/banner.svg" alt="sslq - Post-Quantum Cryptography Scanner and Inventory" width="100%">
 </p>
 
-<h1 align="center">sslq - Post-Quantum Cryptographic Inventory</h1>
+<h1 align="center">sslq - Post-Quantum Cryptography Scanner &amp; Inventory</h1>
 
 <p align="center">
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
@@ -10,17 +10,33 @@
   <img src="https://img.shields.io/badge/version-2.0.0-informational" alt="Version 2.0.0">
   <img src="https://img.shields.io/badge/output-CycloneDX%201.6%20CBOM-informational" alt="CycloneDX CBOM">
   <img src="https://img.shields.io/badge/profiles-NIST%20IR%208547%20%7C%20CNSA%202.0-orange" alt="Profiles">
+  <img src="https://img.shields.io/badge/aligned%20with-NSA%20PQC%20guidance%20(Dec%202026)-blueviolet" alt="Aligned with NSA PQC guidance">
 </p>
 
-**sslq** builds the cryptographic inventory that the NSA asked organisations to start with on
-2 December 2026 (*"NSA Advises Immediate Transition to Post-Quantum Cryptography"*): public-key
-algorithms, digital signatures and firmware-validation mechanisms. It classifies every finding
-against **NIST IR 8547** (or **CNSA 2.0**) and produces a prioritised action plan with concrete
-remediation steps, from the perimeter, the internal network and each host.
+<p align="center"><b>Built around the NSA's December 2026 post-quantum guidance: it produces the cryptographic
+inventory the NSA asks for and turns it into a prioritised transition plan.</b></p>
 
-> **En español:** sslq inventaría la criptografía de clave pública de servicios TLS/SSH, servidores,
-> Secure Boot y firmware, la clasifica según NIST IR 8547 o CNSA 2.0 y genera un plan de acciones
-> priorizado (inmediato, antes del 15/03/2027, antes de 2030, antes de 2035). Los informes salen en
+**sslq** is a post-quantum cryptography scanner and inventory tool. It is built around the NSA's
+press release of 2 December 2026 (*"NSA Advises Immediate Transition to Post-Quantum Cryptography"*)
+and its recommended steps:
+
+| NSA step | What sslq does |
+|---|---|
+| **1. Inventory cryptographic dependencies**: public-key algorithms, digital signatures, firmware-validation mechanisms | Scans TLS/STARTTLS/SSH services, certificates and keys on hosts, Secure Boot PK/KEK/db and firmware images; exports a CycloneDX CBOM |
+| **2. Assess risk** | Classifies every finding against NIST IR 8547 (or CNSA 2.0) with severity and deadline |
+| **3. Prioritise and implement**, starting with firmware signing and hardware roots of trust | Groups findings by horizon with concrete remediation steps; firmware roots of trust are flagged HIGH |
+| **Track and report vulnerable systems** | Baseline comparison between runs, consolidated reports per source, exit codes for CI |
+
+sslq helps an organisation **carry out and document** what the NSA asks for. It is not a
+certification: the parts of the guidance that are processes (CNSA 2.0 in procurement, vendor PQC
+readiness) or that cannot be scanned (code, HSMs, VPN tunnels) are listed in every report as
+pending tasks, see [Coverage and limits](#coverage-and-limits).
+
+> **En español:** sslq es un escáner e inventario de criptografía poscuántica basado en el aviso de la
+> NSA del 2/12/2026. Hace el inventario que pide la NSA (clave pública, firmas y validación de
+> firmware) en servicios TLS/SSH, servidores, Secure Boot y firmware, lo clasifica según NIST IR 8547
+> o CNSA 2.0 y genera un plan de acciones priorizado (inmediato, antes del 15/03/2027, antes de 2030,
+> antes de 2035). Ayuda a cumplir y documentar los pasos de la NSA; no es una certificación. Los informes salen en
 > español por defecto (`--lang en` para inglés). Sirve tanto desde fuera como desde dentro de la
 > organización y consolida todo en un único informe.
 

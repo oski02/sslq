@@ -53,15 +53,22 @@
     sslq
   </text>
 
+  <!-- Version tag -->
+  <g transform="translate(318, 66)">
+    <rect x="0" y="0" width="62" height="26" rx="13" fill="none" stroke="#00f2fe" stroke-width="2"/>
+    <text x="31" y="18" font-family="Arial, sans-serif" font-size="14" fill="#00f2fe"
+          text-anchor="middle" font-weight="700">v2.0</text>
+  </g>
+
   <!-- Subtitle -->
   <text x="160" y="160" font-family="Arial, sans-serif" font-size="28"
         fill="#e0e7ff" font-weight="600">
-    Post-Quantum Cryptographic Inventory
+    Post-Quantum Cryptography Scanner &amp; Inventory
   </text>
 
   <!-- Description -->
   <text x="160" y="195" font-family="Arial, sans-serif" font-size="18" fill="#c7d2fe">
-    TLS · SSH · Hosts · Secure Boot · Firmware  —  NIST IR 8547 / CNSA 2.0
+    TLS · SSH · Hosts · Secure Boot · Firmware  —  risk classification and action plan
   </text>
 
   <!-- Features badges -->
@@ -87,6 +94,11 @@
           fill="white" text-anchor="middle" font-weight="600">CBOM</text>
   </g>
 
+  <!-- Guidance line -->
+  <text x="160" y="278" font-family="Arial, sans-serif" font-size="15" fill="#e0e7ff" opacity="0.95">
+    Aligned with the NSA post-quantum guidance (Dec 2026)  ·  NIST IR 8547  ·  CNSA 2.0
+  </text>
+
   <!-- Quantum circuit decoration -->
   <g transform="translate(950, 100)" opacity="0.3">
     <line x1="0" y1="50" x2="200" y2="50" stroke="#00f2fe" stroke-width="2"/>
@@ -100,7 +112,12 @@
   <g transform="translate(1050, 50)">
     <path d="M 50 10 L 90 30 L 90 70 Q 90 110, 50 130 Q 10 110, 10 70 L 10 30 Z"
           fill="none" stroke="url(#quantumGradient)" stroke-width="3" opacity="0.7"/>
-    <text x="50" y="80" font-family="Arial, sans-serif" font-size="40"
-          fill="#00f2fe" text-anchor="middle" opacity="0.8">🔐</text>
+    <!-- Vector key (no emoji: renders the same everywhere) -->
+    <g transform="translate(50, 72)" stroke="#00f2fe" stroke-width="4" fill="none" stroke-linecap="round" opacity="0.9">
+      <circle cx="0" cy="-14" r="11"/>
+      <line x1="0" y1="-3" x2="0" y2="30"/>
+      <line x1="0" y1="18" x2="10" y2="18"/>
+      <line x1="0" y1="27" x2="8" y2="27"/>
+    </g>
   </g>
 </svg>
