@@ -1,348 +1,333 @@
 <p align="center">
-  <img src="assets/banner.svg" alt="sslq - Post-Quantum Cryptography Scanner" width="100%">
+  <img src="assets/banner.svg" alt="sslq - Post-Quantum Cryptography Scanner and Inventory" width="100%">
 </p>
 
-<h1 align="center">sslq - Post-Quantum Cryptography Scanner for SSL/TLS</h1>
+<h1 align="center">sslq - Post-Quantum Cryptography Scanner &amp; Inventory</h1>
 
 <p align="center">
   <a href="https://opensource.org/licenses/MIT"><img src="https://img.shields.io/badge/License-MIT-yellow.svg" alt="License: MIT"></a>
-  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.7+-blue.svg" alt="Python 3.7+"></a>
-  <a href="https://github.com/oski02/sslq"><img src="https://img.shields.io/github/stars/oski02/sslq?style=social" alt="GitHub stars"></a>
+  <a href="https://www.python.org/downloads/"><img src="https://img.shields.io/badge/python-3.8+-blue.svg" alt="Python 3.8+"></a>
+  <img src="https://img.shields.io/badge/version-2.0.0-informational" alt="Version 2.0.0">
+  <img src="https://img.shields.io/badge/output-CycloneDX%201.6%20CBOM-informational" alt="CycloneDX CBOM">
+  <img src="https://img.shields.io/badge/profiles-NIST%20IR%208547%20%7C%20CNSA%202.0-orange" alt="Profiles">
+  <img src="https://img.shields.io/badge/aligned%20with-NSA%20PQC%20guidance%20(Dec%202026)-blueviolet" alt="Aligned with NSA PQC guidance">
 </p>
+
+<p align="center"><b>Built around the NSA's December 2026 post-quantum guidance: it produces the cryptographic
+inventory the NSA asks for and turns it into a prioritised transition plan.</b></p>
+
+**sslq** is a post-quantum cryptography scanner and inventory tool. It is built around the NSA's
+press release of 2 December 2026 (*"NSA Advises Immediate Transition to Post-Quantum Cryptography"*)
+and its recommended steps:
+
+| NSA step | What sslq does |
+|---|---|
+| **1. Inventory cryptographic dependencies**: public-key algorithms, digital signatures, firmware-validation mechanisms | Scans TLS/STARTTLS/SSH services, certificates and keys on hosts, Secure Boot PK/KEK/db and firmware images; exports a CycloneDX CBOM |
+| **2. Assess risk** | Classifies every finding against NIST IR 8547 (or CNSA 2.0) with severity and deadline |
+| **3. Prioritise and implement**, starting with firmware signing and hardware roots of trust | Groups findings by horizon with concrete remediation steps; firmware roots of trust are flagged HIGH |
+| **Track and report vulnerable systems** | Baseline comparison between runs, consolidated reports per source, exit codes for CI |
+
+sslq helps an organisation **carry out and document** what the NSA asks for. It is not a
+certification: the parts of the guidance that are processes (CNSA 2.0 in procurement, vendor PQC
+readiness) or that cannot be scanned (code, HSMs, VPN tunnels) are listed in every report as
+pending tasks, see [Coverage and limits](#coverage-and-limits).
+
+> **En español:** sslq es un escáner e inventario de criptografía poscuántica basado en el aviso de la
+> NSA del 2/12/2026. Hace el inventario que pide la NSA (clave pública, firmas y validación de
+> firmware) en servicios TLS/SSH, servidores, Secure Boot y firmware, lo clasifica según NIST IR 8547
+> o CNSA 2.0 y genera un plan de acciones priorizado (inmediato, antes del 15/03/2027, antes de 2030,
+> antes de 2035). Ayuda a cumplir y documentar los pasos de la NSA; no es una certificación. Los informes salen en
+> español por defecto (`--lang en` para inglés). Sirve tanto desde fuera como desde dentro de la
+> organización y consolida todo en un único informe.
 
 <p align="center">
-  <strong>sslq</strong> is a powerful <strong>Post-Quantum Cryptography (PQC) scanner</strong> and detector for SSL/TLS connections. Analyze websites and servers to detect quantum-resistant cryptography algorithms including <strong>Kyber (ML-KEM)</strong>, <strong>Dilithium (ML-DSA)</strong>, and other NIST-standardized post-quantum algorithms.
+  <img src="assets/console.png" alt="sslq console output" width="90%">
 </p>
+
+---
+
+## Contents
+
+- [Quick start](#quick-start)
+- [What it inventories](#what-it-inventories)
+- [Classification](#classification)
+- [Outputs](#outputs)
+- [Usage](#usage)
+- [Internal and external use](#internal-and-external-use)
+- [How the TLS probe works](#how-the-tls-probe-works)
+- [CI and continuous tracking](#ci-and-continuous-tracking)
+- [Rule reference](#rule-reference)
+- [Coverage and limits](#coverage-and-limits)
+- [Upgrading from 1.x](#upgrading-from-1x)
+- [Development](#development)
+- [References](#references)
+
+## Quick start
+
+```bash
+git clone https://github.com/oski02/sslq && cd sslq
+pip install -r requirements.txt          # only dependency: cryptography >= 42
+
+python3 sslq.py -u https://example.com -u ssh://bastion.example.com
+python3 sslq.py -f urls_example.txt --html report.html --cbom cbom.json -j scan.json
+```
+
+Python 3.8+ on Linux, macOS or Windows. The network prober does **not** need OpenSSL 3.5 on the
+scanning machine. `certifi` is used if installed to decide which CAs are public.
+
+## What it inventories
+
+| Layer | How | What you get |
+|---|---|---|
+| **TLS services** (HTTPS, any port) | Own TLS 1.3 prober (see [below](#how-the-tls-probe-works)) | Supported and preferred groups (`X25519MLKEM768`, `SecP256r1MLKEM768`, `SecP384r1MLKEM1024`, `MLKEM512/768/1024`, draft Kyber, classical), protocol versions, weak suite categories (NULL/EXPORT/ANON/RC4/DES/3DES/static RSA), full certificate chain |
+| **STARTTLS services** | SMTP, IMAP, POP3, FTP, LDAP, PostgreSQL | Same as above |
+| **SSH** | Server's cleartext `SSH_MSG_KEXINIT` | KEX (`mlkem768x25519-sha256`, `sntrup761x25519`, legacy SHA-1), host key, cipher and MAC algorithms |
+| **Hosts** (`--host`) | Walks config and key directories | Certificates, private/public keys (metadata only, never key material), OpenSSH keys (public half read even when encrypted), `authorized_keys`, `sshd_config` |
+| **Secure Boot** (`--efi`, `--esl`) | Parses `EFI_SIGNATURE_LIST` from efivarfs or exported `.esl` files | PK / KEK / db certificates (the hardware root of trust) |
+| **Firmware images** (`--firmware`) | Carves DER/PEM X.509 certificates | Signing certificates embedded in BIOS/BMC/device images |
+| **Windows** | `collectors/windows_inventory.ps1` (read-only) | Certificate stores, Secure Boot PK/KEK/db, OpenSSH keys, Schannel curves/suites, HTTP.sys bindings |
+
+Network targets come from `-u`, a file (`-f`) or an **nmap `-sV` XML** report (`--nmap`).
+
+## Classification
+
+Each finding has a severity, a horizon and an action:
+
+| Severity | Examples | Horizon |
+|---|---|---|
+| CRITICAL | RSA < 2048, DSA, MD5/SHA-1 signatures, SSLv3, NULL/EXPORT/RC4/anon suites, `ssh-dss`, `diffie-hellman-group1-sha1` | Immediate |
+| HIGH | **Classical-only key exchange on TLS/SSH** (harvest-now-decrypt-later, fixable today), no TLS 1.3, static RSA key exchange, TLS 1.0/1.1, expired certificates, **classical firmware / Secure Boot roots of trust** (NSA priority), public CA with ECDSA P-256 in the chain (Chrome, 2027-03-15) | Immediate / dated |
+| MEDIUM | RSA-2048 (secure today, deprecated after 2030), ML-KEM supported but not preferred, certificates expiring in < 14 days, external service with a non-public chain | Plan before 2030 / immediate |
+| LOW | RSA >= 3072, ECC, EdDSA (transitional: they only buy time against classical attacks), public certificates valid > 100 days | Before 2035 / 2027-03-15 |
+| INFO | ML-KEM / ML-DSA / SLH-DSA in use | Keep |
+
+`--profile cnsa2` applies NSA CNSA 2.0 instead: ML-KEM-1024 for key establishment, ML-DSA-87 for
+signatures, LMS/XMSS for firmware. `X25519MLKEM768` is fine for the public web but **does not meet
+CNSA 2.0**.
+
+Every action includes concrete steps (nginx, Apache, HAProxy, OpenSSH snippets, vendor questions for
+appliances and firmware) and the reference it is based on.
+
+## Outputs
+
+* **Console** summary grouped by horizon (`-v` adds locations and remediation commands)
+* **HTML / Markdown** report structured on the three NSA steps: inventory, assess risk, prioritise and implement
+* **JSON** with every asset and finding (`-j`)
+* **CycloneDX 1.6 CBOM** (`--cbom`), validated against the official schema, to merge with software CBOMs from other tools
+* **Baseline diff** (`--baseline previous.json`): new, resolved and *unverified* findings (an unreachable asset is never reported as fixed)
+* **Exit code** `2` with `--fail-on high` (or `critical`, `medium`, `low`) for CI and monitoring
+
+### Example report
+
+Fictitious company ACME: internal network scan + one server (files, `sshd_config`, Secure Boot and
+BMC firmware), consolidated with `--merge`. All names and keys are test material. Full files
+(HTML in Spanish and English, Markdown, JSON, CBOM) are in [`examples/`](examples/).
+
+**Summary, sources and action plan**
 
 <p align="center">
-  🔐 <strong>Detect quantum-safe encryption</strong> | 🚀 <strong>Fast SSL/TLS analysis</strong> | 📊 <strong>JSON export</strong> | 🎨 <strong>Beautiful output</strong>
+  <img src="assets/example-report-plan.png" alt="Example report: summary, scan sources and action plan" width="90%">
 </p>
 
----
-
-## 🌟 Why Use sslq?
-
-As quantum computers advance, traditional cryptography (RSA, ECDSA) will become vulnerable. **Post-Quantum Cryptography (PQC)** is the next generation of encryption designed to resist quantum attacks.
-
-**sslq** helps you:
-- ✅ **Audit SSL/TLS security** against quantum threats
-- ✅ **Detect Kyber/ML-KEM** implementation in websites
-- ✅ **Verify PQC compliance** for security standards
-- ✅ **Research quantum-resistant cryptography** adoption
-- ✅ **Test your own** PQC implementations
-
----
-
-## 🚀 Quick Start
-
-### Installation
-
-```bash
-# Clone the repository
-git clone https://github.com/oski02/sslq.git
-cd sslq
-
-# Install dependencies
-pip install -r requirements.txt
-
-# Run your first scan
-python3 sslq.py -u https://cloudflare.com
-```
-
-### Basic Usage
-
-```bash
-# Scan a single website for Post-Quantum Cryptography
-python3 sslq.py -u https://google.com
-
-# Scan multiple URLs from a file
-python3 sslq.py -f urls.txt
-
-# Export results to JSON
-python3 sslq.py -u https://cloudflare.com -j results.json
-
-# Verbose mode with detailed output
-python3 sslq.py -u https://microsoft.com -v
-```
-
----
-
-## 🔍 What is Post-Quantum Cryptography?
-
-**Post-Quantum Cryptography (PQC)** refers to cryptographic algorithms that are secure against attacks by quantum computers. In 2024, NIST standardized three key PQC algorithms:
-
-1. **ML-KEM (Kyber)** - Key Encapsulation Mechanism
-2. **ML-DSA (Dilithium)** - Digital Signatures
-3. **SLH-DSA (SPHINCS+)** - Stateless Hash-based Signatures
-
-Major tech companies like **Google**, **Cloudflare**, **Microsoft**, and **Meta** have already implemented **Kyber/ML-KEM** in their TLS connections.
-
----
-
-## ✨ Features
-
-### Post-Quantum Cryptography Detection
-- 🔐 **NIST Standardized Algorithms**: Kyber (ML-KEM), Dilithium (ML-DSA), SPHINCS+ (SLH-DSA)
-- 🔄 **Hybrid Algorithms**: X25519+Kyber, P-256+Kyber, X25519MLKEM768
-- 🎯 **Additional PQC Candidates**: FALCON, NTRU, SABER, BIKE, HQC, FrodoKEM
-
-### SSL/TLS Analysis
-- 📡 **TLS 1.2 & 1.3 Support**
-- 🔑 **Key Exchange Group Detection** (using OpenSSL)
-- 🎫 **X.509 Certificate Analysis**
-- 🔐 **Cipher Suite Inspection**
-- 📊 **Signature Algorithm Detection**
-
-### Output & Export
-- 🎨 **Color-coded terminal output** (similar to sslyze)
-- 📄 **JSON export** for integration
-- 📋 **Bulk scanning** from URL lists
-- ⚡ **Fast concurrent analysis**
-
----
-
-## 📖 Detailed Usage Examples
-
-### Scan for Kyber/ML-KEM Support
-
-```bash
-# Check if a website uses Kyber (ML-KEM) for quantum resistance
-python3 sslq.py -u https://cloudflare.com
-```
-
-**Example Output:**
+**Inventory**
 
 <p align="center">
-  <img src="assets/screenshot.svg" alt="sslq scan example" width="90%">
+  <img src="assets/example-report-inventory.png" alt="Example report: network services, certificates, firmware and keys" width="90%">
 </p>
 
-### Bulk PQC Scanner
+## Usage
 
 ```bash
-# Create a list of websites to scan
-cat > websites.txt << EOF
-https://cloudflare.com
-https://google.com
-https://microsoft.com
-https://facebook.com
-https://github.com
-EOF
+# Web, mail and SSH
+python3 sslq.py -u https://example.com -u smtp://mail.example.com:587 -u ssh://bastion.example.com
 
-# Scan all websites for post-quantum cryptography
-python3 sslq.py -f websites.txt
+# From an nmap service scan
+nmap -sV -p 22,25,443,465,587,636,993,995,8443 10.0.0.0/24 -oX nmap.xml
+python3 sslq.py --nmap nmap.xml --threads 30 --html report.html --cbom cbom.json -j scan.json
 
-# Export results
-python3 sslq.py -f websites.txt -j pqc_scan_results.json
+# Linux server: files, sshd_config and Secure Boot keys
+sudo python3 sslq.py --host --efi --html host.html
+
+# Windows server (collect, then analyse anywhere)
+powershell -ExecutionPolicy Bypass -File collectors\windows_inventory.ps1 -OutDir C:\sslq_inv
+python3 sslq.py --host --path ./sslq_inv --esl ./sslq_inv/efi/PK.esl ./sslq_inv/efi/KEK.esl ./sslq_inv/efi/db.esl
+
+# Firmware images received from vendors
+python3 sslq.py --firmware bios.bin --firmware bmc.bin
+
+# CNSA 2.0, English report, fail the pipeline on HIGH or worse
+python3 sslq.py -f targets.txt --profile cnsa2 --lang en --fail-on high
 ```
 
-### Advanced Options
+Target syntax:
+
+| Target | Meaning |
+|---|---|
+| `https://host`, `host`, `host:8443` | TLS (443 by default) |
+| `smtp://host:587`, `imap://host`, `pop3://`, `ftp://`, `ldap://`, `postgres://` | STARTTLS |
+| `host:25`, `:587`, `:143`, `:110`, `:21`, `:389`, `:5432` | STARTTLS chosen automatically |
+| `smtps://`, `imaps://`, `pop3s://`, `ldaps://`, `ftps://` | TLS on the implicit port |
+| `ssh://host`, `host:22` | SSH |
+
+Run `python3 sslq.py --help` for every option.
+
+## Internal and external use
+
+The same scanner works from outside the perimeter, inside the network and on each host. Every asset
+carries an **exposure** (`external`, `internal`, `host`) and a **source** label, so one consolidated
+report shows where each risk lives.
+
+* `--scope auto` (default) classifies network targets by resolved IP (RFC 1918, loopback, link-local,
+  CGNAT = internal). Force it with `--scope internal|external`.
+* Each chain is checked against a public trust store (certifi / OS store, or `--trust-bundle`).
+  Rules that only apply to public PKI (Chrome P-256 CA distrust, 100-day validity) are skipped for
+  private/internal CAs.
+* An external service whose chain is not public raises `TLS-CHAIN-NOT-PUBLIC`: either a private CA
+  exposed to the Internet, or a TLS-inspecting proxy between scanner and target (results then
+  describe the proxy, not the service). Scan the perimeter from a network without TLS inspection.
 
 ```bash
-# Custom timeout for slow connections
-python3 sslq.py -u example.com:8443 -t 20
-
-# Disable colored output (for logs)
-python3 sslq.py -u example.com --no-color > scan.log
-
-# Verbose mode with detailed progress
-python3 sslq.py -f urls.txt -v -j results.json
+python3 sslq.py -f public.txt   --scope external --label perimetro   -j ext.json
+python3 sslq.py --nmap int.xml  --scope internal --label red-interna -j int.json
+sudo python3 sslq.py --host --efi --label srv-web01 -j web01.json
+python3 sslq.py --merge ext.json int.json web01.json --html empresa.html --cbom empresa.cdx.json -j empresa.json
 ```
 
----
+Comparing both views is useful in itself: a CDN that offers ML-KEM to the Internet while talking
+classical TLS (or static RSA) to the origin leaves the internal leg exposed.
 
-## 🎯 Detected Algorithms
+To run `--host` at scale without installing agents: push and run it with Ansible/SSH on Linux, and
+distribute the PowerShell collector with GPO, Intune or SCCM on Windows; then `--merge` the results.
 
-### NIST Post-Quantum Cryptography Standards (2024)
+Each TLS target costs about 30 short connections (one per group, two preference checks, four
+version probes, seven cipher-category probes and the chain). Coordinate with the SOC/IPS, whitelist the scanner and tune `--threads`.
 
-| Algorithm | Type | Status | Detection |
-|-----------|------|--------|-----------|
-| **ML-KEM (Kyber)** | Key Exchange | ✅ Standardized | ✅ Supported |
-| **ML-DSA (Dilithium)** | Digital Signature | ✅ Standardized | ✅ Supported |
-| **SLH-DSA (SPHINCS+)** | Signature | ✅ Standardized | ✅ Supported |
+## How the TLS probe works
 
-### Hybrid PQC Implementations
+Most scanners ask the local TLS library to connect and report the negotiated group, so they miss
+ML-KEM whenever the scanner's OpenSSL is older than 3.5. sslq writes its own ClientHello instead:
 
-- **X25519MLKEM768** - X25519 + ML-KEM-768 (Used by Google, Cloudflare, Meta)
-- **X25519Kyber768** - X25519 + Kyber-768
-- **P256Kyber768** - P-256 + Kyber-768
-- **secp256r1Kyber768** - secp256r1 + Kyber-768
+1. It offers **one group** in `supported_groups` and an **empty `key_share`**.
+2. A TLS 1.3 server that supports that group must answer with a **HelloRetryRequest** naming it
+   (RFC 8446, 4.1.4); otherwise it sends an alert. No key material is generated.
+3. Repeating this for each group gives the full list; one more hello with all groups gives the
+   server preference, and a mixed offer shows whether ML-KEM wins against X25519.
 
-### Additional PQC Candidates
+Protocol versions and weak cipher categories are probed the same way, reading only the ServerHello.
+The certificate chain is fetched with the standard library (verification off).
 
-FALCON, NTRU, SABER, BIKE, HQC, FrodoKEM and more.
+## CI and continuous tracking
 
----
-
-## 🌐 Real-World PQC Adoption
-
-**Websites currently using Post-Quantum Cryptography (December 2024):**
-
-| Company | Algorithm | Status |
-|---------|-----------|--------|
-| 🔵 **Google** | X25519MLKEM768 | ✅ Active |
-| 🟠 **Cloudflare** | X25519MLKEM768 | ✅ Active |
-| 🟢 **Microsoft** | X25519MLKEM768 | ✅ Active |
-| 🔵 **Meta/Facebook** | X25519MLKEM768 | ✅ Active |
-
-*Test these yourself with sslq!*
-
----
-
-## 📊 Command Line Options
-
-```
-usage: sslq.py [-h] (-u URL | -f FILE) [-t TIMEOUT] [-v] [-j JSON] [--no-color]
-
-Post-Quantum Cryptography Scanner for SSL/TLS
-
-Options:
-  -h, --help            Show help message and exit
-  -u, --url URL         Single URL to analyze for PQC
-  -f, --file FILE       File containing URLs (one per line)
-  -t, --timeout TIMEOUT Connection timeout in seconds (default: 10)
-  -v, --verbose         Verbose output with detailed progress
-  -j, --json JSON       Export scan results to JSON file
-  --no-color            Disable colored terminal output
-
-Examples:
-  sslq.py -u https://cloudflare.com
-  sslq.py -u example.com:443
-  sslq.py -f websites.txt
-  sslq.py -f urls.txt -j results.json
-  sslq.py -u google.com --timeout 15 --verbose
+```yaml
+# .github/workflows/pqc-inventory.yml
+name: PQC inventory
+on:
+  schedule: [{ cron: "17 6 * * 1" }]   # weekly
+  workflow_dispatch:
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.12" }
+      - run: pip install -r requirements.txt
+      - run: python3 sslq.py -f targets.txt --scope external --label perimetro
+               -j scan.json --html report.html --cbom cbom.json --fail-on high
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with: { name: pqc-inventory, path: "scan.json\nreport.html\ncbom.json" }
 ```
 
----
+Keep each run's JSON and pass the previous one with `--baseline` to report what is new, what was
+fixed and what could not be verified.
 
-## 🔧 Requirements
+## Rule reference
 
-- **Python 3.7+**
-- **cryptography** >= 41.0.0 (for certificate parsing)
-- **OpenSSL 3.0+** (for enhanced PQC group detection)
+| Rule | Severity | Meaning |
+|---|---|---|
+| `TLS-KEX-CLASSICAL` | HIGH | TLS 1.3 without any ML-KEM group (harvest-now-decrypt-later) |
+| `TLS-KEX-PQC-NOT-PREFERRED` | MEDIUM | ML-KEM supported, but the server picks a classical group in a mixed offer |
+| `TLS-KEX-DRAFT` | MEDIUM | Only the obsolete `X25519Kyber768Draft00` code point |
+| `TLS-KEX-PQC` | INFO | ML-KEM key exchange in use |
+| `TLS-NO-TLS13` | HIGH | No TLS 1.3, so no post-quantum key exchange is possible |
+| `TLS-SSLV3` / `TLS-LEGACY` | CRITICAL / HIGH | SSLv3 / TLS 1.0-1.1 enabled |
+| `TLS-RSA-KEX` | HIGH | Static RSA key exchange (no forward secrecy) |
+| `TLS-CIPHER-{NULL,EXPORT,ANON,RC4,DES,3DES}` | CRITICAL / HIGH | Weak cipher suites accepted |
+| `TLS-CHAIN-NOT-PUBLIC` | MEDIUM | External service with a non-public chain (private CA or TLS interception) |
+| `SSH-KEX-CLASSICAL` / `SSH-KEX-PQC` | HIGH / INFO | SSH without / with post-quantum KEX |
+| `SSH-KEX-WEAK`, `SSH-HOSTKEY-WEAK`, `SSH-CIPHER-WEAK`, `SSH-MAC-WEAK` | CRITICAL-MEDIUM | Legacy SSH algorithms |
+| `SSH-HOSTKEY-CLASSICAL` | LOW | Classical SSH host keys (no standard PQC host keys yet) |
+| `KEY-RSA-WEAK`, `KEY-DSA`, `KEY-EC-WEAK` | CRITICAL | Broken key sizes or algorithms |
+| `KEY-RSA-2048` | MEDIUM | Plan migration before 2030 |
+| `KEY-CLASSICAL-TRANSITIONAL` | LOW | RSA >= 3072, ECC, EdDSA: acceptable until 2030, disallowed after 2035 |
+| `KEY-PQC` | INFO | ML-DSA / SLH-DSA / ML-KEM key |
+| `CERT-SIG-WEAK` | CRITICAL | MD5/SHA-1 signature on a non-root certificate |
+| `CERT-EXPIRED` / `CERT-EXPIRING` | HIGH / MEDIUM | Expired / expiring in < 14 days |
+| `CERT-CA-P256` | HIGH | Public CA with an ECDSA P-256 key in the chain (deadline 2027-03-15) |
+| `CERT-VALIDITY-LONG` | LOW | Public leaf valid > 100 days (deadline 2027-03-15) |
+| `FW-ROT-CLASSICAL` | HIGH | Secure Boot / firmware certificate with a classical algorithm |
+| `FW-NO-X509`, `SB-DISABLED` | INFO / HIGH | No certificates found in an image / Secure Boot disabled |
+| `CNSA2-*` | HIGH | Below CNSA 2.0 (only with `--profile cnsa2`) |
+
+## Coverage and limits
+
+sslq automates the network, host, Secure Boot and firmware-certificate parts of the inventory. The
+report lists what still has to be done another way:
+
+* IPsec/IKEv2, OpenVPN, WireGuard and proprietary VPN tunnels (use `ike-scan`, device configuration and the vendor)
+* Cryptography inside in-house code and binaries (software CBOM tools / SAST)
+* HSMs, internal PKI, secret managers, encryption at rest
+* Code signing, S/MIME, DKIM, e-signature, JWT
+* CNSA 2.0 requirements in procurement and vendor PQC readiness (process, not scanning)
+
+Other limits: the TLS prober reports what the server negotiates with sslq, not with every client.
+Firmware carving only finds X.509 certificates (raw keys or proprietary formats need the vendor).
+Host scanning skips test/fixture directories and collapses embedded CA bundles unless
+`--include-trust-store` is given.
+
+## Upgrading from 1.x
+
+* `-u`, `-f`, `-j`, `-t`, `-v` and `--no-color` work as before.
+* The JSON format changed: it now contains `meta`, `summary`, `assets` and `findings`.
+* OpenSSL 3.5 is no longer needed on the scanning machine.
+* Default report language is Spanish; use `--lang en` for English.
+
+## Development
+
+```
+sslq.py                     CLI
+sslqlib/
+  tlsprobe.py               raw TLS 1.3/1.2 prober, STARTTLS, chain retrieval
+  sshprobe.py               SSH KEXINIT parser
+  certinfo.py               X.509 / key metadata
+  hostscan.py               files, sshd_config, EFI signature lists, firmware carving
+  trust.py                  public trust store, internal/external exposure
+  rules.py                  classification rules and actions (es/en)
+  inventory.py              targets, nmap import, orchestration, merge, baseline
+  report.py                 console, Markdown, HTML, CycloneDX CBOM
+collectors/windows_inventory.ps1
+tests/test_sslq.py
+```
 
 ```bash
-pip install -r requirements.txt
+pip install pytest && python3 -m pytest -q
 ```
 
----
+New rules go in `sslqlib/rules.py`: return findings with `F(rule, severity, horizon, title, detail,
+action, refs)` and add a generic title to `RULE_TITLES`.
 
-## 🛠️ How It Works
+## References
 
-**sslq** uses a dual-detection approach for comprehensive PQC analysis:
+* NSA, *NSA Advises Immediate Transition to Post-Quantum Cryptography* (2026-12-02) and *Immediate Actions to Push Toward Post-Quantum*
+* NIST IR 8547, *Transition to Post-Quantum Cryptography Standards*
+* FIPS 203 (ML-KEM), FIPS 204 (ML-DSA), FIPS 205 (SLH-DSA), NIST SP 800-208 (LMS/XMSS)
+* NSA CNSA 2.0
+* RFC 8446 (TLS 1.3), RFC 8996 (TLS 1.0/1.1 deprecation), RFC 9142 (SSH key exchange updates)
+* Segu-Info, *Preparación para la transición a la criptografía poscuántica* (2026-12-04)
 
-### 1. Python SSL Library
-- Analyzes cipher suites
-- Parses X.509 certificates
-- Detects signature algorithms
+Only scan systems you are authorised to assess.
 
-### 2. OpenSSL CLI Integration
-- Detects TLS 1.3 key exchange groups
-- Identifies ML-KEM/Kyber implementations
-- Extracts negotiated algorithms
+## License
 
-### Detection Layers:
-1. **Cipher Suite Analysis** - Symmetric encryption algorithms
-2. **Key Exchange Groups** - Where PQC is currently implemented (Kyber/ML-KEM)
-3. **Certificate Signatures** - Future PQC signature algorithms
-
----
-
-## 🎓 Learning Resources
-
-### What is Quantum Threat?
-Quantum computers will break current encryption (RSA, ECC) using Shor's algorithm. Organizations must migrate to quantum-resistant cryptography now.
-
-### Why Kyber (ML-KEM)?
-Kyber was selected by NIST as the primary algorithm for post-quantum key exchange due to its:
-- Small key sizes
-- Fast performance
-- Strong security guarantees
-
-### Useful Links
-- [NIST Post-Quantum Cryptography](https://csrc.nist.gov/projects/post-quantum-cryptography)
-- [ML-KEM Standard (FIPS 203)](https://csrc.nist.gov/pubs/fips/203/final)
-- [Cloudflare PQC Blog](https://blog.cloudflare.com/post-quantum-tunnel/)
-- [Google Security Blog - Kyber](https://security.googleblog.com/2024/09/a-new-path-for-kyber-on-web.html)
-
----
-
-## 📈 Use Cases
-
-### 1. Security Auditing
-Verify if your infrastructure supports quantum-resistant encryption.
-
-```bash
-python3 sslq.py -u https://your-api.company.com
-```
-
-### 2. Compliance Verification
-Check PQC compliance for security certifications and standards.
-
-```bash
-python3 sslq.py -f production-servers.txt -j compliance-report.json
-```
-
-### 3. Research & Analysis
-Study post-quantum cryptography adoption across the internet.
-
-```bash
-python3 sslq.py -f top-1000-websites.txt -j pqc-research.json
-```
-
-### 4. Testing PQC Implementations
-Validate your own post-quantum TLS implementations.
-
-```bash
-python3 sslq.py -u https://test.pqc.myserver.com:8443 -v
-```
-
----
-
-## 🤝 Contributing
-
-Contributions are welcome! This is an open-source project for the security community.
-
-- 🐛 **Bug reports**: Open an issue
-- 💡 **Feature requests**: Open an issue with [FEATURE] tag
-- 🔧 **Pull requests**: Fork, improve, and submit PR
-- ⭐ **Star the repo**: Help others discover sslq
-
----
-
-## 📜 License
-
-MIT License - See [LICENSE](LICENSE) file for details.
-
-Free to use for personal, educational, and commercial purposes.
-
----
-
-## 🙏 Acknowledgments
-
-- **NIST** for standardizing Post-Quantum Cryptography
-- **Cloudflare, Google, Microsoft** for early PQC adoption
-- **OpenSSL** team for PQC support
-- Security research community
-
----
-
-## 🔍 Keywords
-
-post quantum cryptography, pqc scanner, kyber detector, ml-kem scanner, tls scanner, ssl scanner, quantum resistant, quantum safe cryptography, nist pqc, dilithium, sphincs, hybrid encryption, x25519mlkem768, post-quantum tls, quantum cryptography detector, ssl security scanner, tls security audit, kyber implementation, ml-kem detector, quantum resistant ssl, pqc compliance, quantum safe tls
-
----
-
-## 📞 Support
-
-- 🐛 **Issues**: https://github.com/oski02/sslq/issues
-- ⭐ **Star this repo** if you find it useful!
-- 🔄 **Share** with the security community
-
----
-
-**Ready for the post-quantum era?** 🔐🚀
-
-Test your SSL/TLS security today:
-```bash
-git clone https://github.com/oski02/sslq.git && cd sslq && python3 sslq.py -u https://yoursite.com
-```
+MIT - see [LICENSE](LICENSE).

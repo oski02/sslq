@@ -1,19 +1,7 @@
-# Ejemplo de archivo de URLs para analizar PQC
-# Una URL por línea. Líneas que empiezan con # son comentarios.
-
-# Sitios conocidos con soporte PQC experimental
-https://pq.cloudflareresearch.com
-
-# Sitios populares (probablemente sin PQC aún)
-https://google.com
-https://github.com
+# Un objetivo por línea / one target per line. Las líneas con # se ignoran.
 https://cloudflare.com
-https://amazon.com
-
-# Se pueden especificar puertos
-# example.com:443
-# test.example.com:8443
-
-# Sitios adicionales para probar
-https://microsoft.com
-https://facebook.com
+https://www.google.com
+example.com:8443
+smtp://smtp.gmail.com:587
+imap://imap.example.com
+ssh://github.com

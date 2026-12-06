@@ -1,0 +1,923 @@
+{
+  "meta": {
+    "tool": "sslq",
+    "version": "2.0.0",
+    "generated": "2026-12-06T19:54:29+00:00",
+    "profile": "nist",
+    "lang": "es",
+    "scanner_host": "scanner-01",
+    "platform": "Linux",
+    "scope": {
+      "network_targets": 0,
+      "exposure": "auto",
+      "host": true,
+      "paths": [
+        "etc",
+        "home"
+      ],
+      "efi": true,
+      "firmware": [
+        "firmware/bmc-acme-x1.bin"
+      ]
+    },
+    "label": "srv-web01",
+    "trust_store": null
+  },
+  "summary": {
+    "by_severity": {
+      "critical": 6,
+      "high": 5,
+      "medium": 6,
+      "low": 4,
+      "info": 0
+    },
+    "by_horizon": {
+      "now": 13,
+      "plan-2030": 4,
+      "plan-2035": 4
+    }
+  },
+  "assets": [
+    {
+      "kind": "ssh-key",
+      "location": "etc/ssh/ssh_host_ed25519_key.pub:1",
+      "details": {
+        "key_type": "ssh-ed25519",
+        "key_size": 256,
+        "fingerprint": "SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs",
+        "family": "Ed25519",
+        "authorized": false
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@etc/ssh/ssh_host_ed25519_key.pub:1",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "details": {
+        "hostkey_files": [
+          "/etc/ssh/hk_rsa",
+          "/etc/ssh/hk_ed"
+        ],
+        "kexalgorithms": "curve25519-sha256,diffie-hellman-group14-sha1,diffie-hellman-group1-sha1",
+        "hostkeyalgorithms": "ssh-rsa,rsa-sha2-512,ssh-ed25519",
+        "ciphers": "aes128-cbc,aes256-ctr,chacha20-poly1305@openssh.com",
+        "macs": "hmac-md5,hmac-sha1,hmac-sha2-256",
+        "explicit": {
+          "kex": [
+            "curve25519-sha256",
+            "diffie-hellman-group14-sha1",
+            "diffie-hellman-group1-sha1"
+          ],
+          "hostkey": [
+            "ssh-rsa",
+            "rsa-sha2-512",
+            "ssh-ed25519"
+          ],
+          "ciphers": [
+            "aes128-cbc",
+            "aes256-ctr",
+            "chacha20-poly1305@openssh.com"
+          ],
+          "macs": [
+            "hmac-md5",
+            "hmac-sha1",
+            "hmac-sha2-256"
+          ]
+        },
+        "analysis": {
+          "pqc_kex": [],
+          "mlkem1024_kex": [],
+          "weak_kex": [
+            "diffie-hellman-group14-sha1",
+            "diffie-hellman-group1-sha1"
+          ],
+          "weak_hostkey": [
+            "ssh-rsa"
+          ],
+          "weak_ciphers": [
+            "aes128-cbc"
+          ],
+          "weak_macs": [
+            "hmac-md5"
+          ],
+          "sha1_macs": [
+            "hmac-sha1"
+          ]
+        }
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-key",
+      "location": "etc/ssh/ssh_host_rsa_key",
+      "details": {
+        "key_type": "ssh-rsa",
+        "key_size": 2048,
+        "fingerprint": "SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY",
+        "family": "RSA",
+        "encrypted": false,
+        "private": true
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY@etc/ssh/ssh_host_rsa_key",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "certificate",
+      "location": "etc/ssl/acme/shop.crt",
+      "details": {
+        "key_type": "RSA",
+        "key_size": 2048,
+        "key_oid": "1.2.840.113549.1.1.1",
+        "sig_alg": "ecdsa-with-SHA256",
+        "sig_oid": "1.2.840.10045.4.3.2",
+        "sig_hash": "SHA256",
+        "ski": null,
+        "aki": null,
+        "subject": "localhost",
+        "subject_dn": "CN=localhost",
+        "issuer": "Lab CA P256",
+        "issuer_dn": "CN=Lab CA P256",
+        "serial": "2",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2028-01-07T11:17:55+00:00",
+        "validity_days": 398,
+        "days_left": 396,
+        "is_ca": false,
+        "self_signed": false,
+        "san": [
+          "localhost"
+        ],
+        "sha256": "3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "certificate:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "certificate",
+      "location": "etc/ssl/acme/shop.crt",
+      "details": {
+        "key_type": "EC",
+        "key_size": 256,
+        "curve": "P-256",
+        "key_oid": "1.2.840.10045.2.1",
+        "sig_alg": "ecdsa-with-SHA256",
+        "sig_oid": "1.2.840.10045.4.3.2",
+        "sig_hash": "SHA256",
+        "ski": null,
+        "aki": null,
+        "subject": "Lab CA P256",
+        "subject_dn": "CN=Lab CA P256",
+        "issuer": "Lab CA P256",
+        "issuer_dn": "CN=Lab CA P256",
+        "serial": "1",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2036-12-02T11:17:55+00:00",
+        "validity_days": 3650,
+        "days_left": 3648,
+        "is_ca": true,
+        "self_signed": true,
+        "san": [],
+        "sha256": "a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "certificate:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "certificate",
+      "location": "etc/ssl/acme/legacy-vpn.crt",
+      "details": {
+        "key_type": "RSA",
+        "key_size": 1024,
+        "key_oid": "1.2.840.113549.1.1.1",
+        "sig_alg": "sha1WithRSAEncryption",
+        "sig_oid": "1.2.840.113549.1.1.5",
+        "sig_hash": "SHA1",
+        "ski": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "aki": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "subject": "weak.local",
+        "subject_dn": "CN=weak.local",
+        "issuer": "weak.local",
+        "issuer_dn": "CN=weak.local",
+        "serial": "3e00a34e332394c5594112b0760439ce6ffb0145",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2026-12-06T11:17:55+00:00",
+        "validity_days": 1,
+        "days_left": -1,
+        "is_ca": true,
+        "self_signed": true,
+        "san": [],
+        "sha256": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "private-key",
+      "location": "etc/ssl/acme/shop.key",
+      "details": {
+        "key_type": "RSA",
+        "key_size": 2048,
+        "encrypted": false
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "private-key:2dabf33fcc9952787cc54d54",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-key",
+      "location": "home/deploy/.ssh/id_rsa",
+      "details": {
+        "key_type": "ssh-rsa",
+        "key_size": 1024,
+        "fingerprint": "SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo",
+        "family": "RSA",
+        "encrypted": false,
+        "private": true
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo@home/deploy/.ssh/id_rsa",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-key",
+      "location": "home/deploy/.ssh/id_ecdsa",
+      "details": {
+        "key_type": "ecdsa-sha2-nistp256",
+        "key_size": 256,
+        "fingerprint": "SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ",
+        "family": "EC",
+        "curve": "P-256",
+        "encrypted": true,
+        "private": true
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ@home/deploy/.ssh/id_ecdsa",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-key",
+      "location": "home/deploy/.ssh/authorized_keys:1",
+      "details": {
+        "key_type": "ssh-ed25519",
+        "key_size": 256,
+        "fingerprint": "SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs",
+        "family": "Ed25519",
+        "authorized": true
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@home/deploy/.ssh/authorized_keys:1",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "ssh-key",
+      "location": "home/deploy/.ssh/authorized_keys:2",
+      "details": {
+        "key_type": "ssh-dss",
+        "key_size": 1024,
+        "fingerprint": "SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU",
+        "family": "DSA",
+        "authorized": true
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "ssh-key:SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU@home/deploy/.ssh/authorized_keys:2",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "efi-cert",
+      "location": "UEFI:db",
+      "details": {
+        "key_type": "RSA",
+        "key_size": 1024,
+        "key_oid": "1.2.840.113549.1.1.1",
+        "sig_alg": "sha1WithRSAEncryption",
+        "sig_oid": "1.2.840.113549.1.1.5",
+        "sig_hash": "SHA1",
+        "ski": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "aki": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "subject": "weak.local",
+        "subject_dn": "CN=weak.local",
+        "issuer": "weak.local",
+        "issuer_dn": "CN=weak.local",
+        "serial": "3e00a34e332394c5594112b0760439ce6ffb0145",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2026-12-06T11:17:55+00:00",
+        "validity_days": 1,
+        "days_left": -1,
+        "is_ca": true,
+        "self_signed": true,
+        "san": [],
+        "sha256": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+        "efi_var": "db",
+        "owner": "36631e8b-de50-495b-93d4-fee9f73d0147",
+        "source": "efi/db.esl"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "efi-hashes",
+      "location": "UEFI:db",
+      "details": {
+        "efi_var": "db",
+        "count": 2
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "efi-hashes:951a4b6801de7aebc5e11f2a",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "firmware-cert",
+      "location": "firmware/bmc-acme-x1.bin@0xc350",
+      "details": {
+        "key_type": "RSA",
+        "key_size": 1024,
+        "key_oid": "1.2.840.113549.1.1.1",
+        "sig_alg": "sha1WithRSAEncryption",
+        "sig_oid": "1.2.840.113549.1.1.5",
+        "sig_hash": "SHA1",
+        "ski": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "aki": "ba3cccda0e66723aa6360ae49026ddc1b82032ea",
+        "subject": "weak.local",
+        "subject_dn": "CN=weak.local",
+        "issuer": "weak.local",
+        "issuer_dn": "CN=weak.local",
+        "serial": "3e00a34e332394c5594112b0760439ce6ffb0145",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2026-12-06T11:17:55+00:00",
+        "validity_days": 1,
+        "days_left": -1,
+        "is_ca": true,
+        "self_signed": true,
+        "san": [],
+        "sha256": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+        "offset": 50000,
+        "image": "firmware/bmc-acme-x1.bin"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "sources": [
+        "srv-web01"
+      ]
+    },
+    {
+      "kind": "firmware-cert",
+      "location": "firmware/bmc-acme-x1.bin@0x1137a",
+      "details": {
+        "key_type": "EC",
+        "key_size": 256,
+        "curve": "P-256",
+        "key_oid": "1.2.840.10045.2.1",
+        "sig_alg": "ecdsa-with-SHA256",
+        "sig_oid": "1.2.840.10045.4.3.2",
+        "sig_hash": "SHA256",
+        "ski": null,
+        "aki": null,
+        "subject": "Lab CA P256",
+        "subject_dn": "CN=Lab CA P256",
+        "issuer": "Lab CA P256",
+        "issuer_dn": "CN=Lab CA P256",
+        "serial": "1",
+        "not_before": "2026-12-05T11:17:55+00:00",
+        "not_after": "2036-12-02T11:17:55+00:00",
+        "validity_days": 3650,
+        "days_left": 3648,
+        "is_ca": true,
+        "self_signed": true,
+        "san": [],
+        "sha256": "a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+        "offset": 70522,
+        "image": "firmware/bmc-acme-x1.bin"
+      },
+      "source": "srv-web01",
+      "exposure": "host",
+      "id": "fw:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "sources": [
+        "srv-web01"
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "rule": "KEY-DSA",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Clave SSH autorizada: clave DSA",
+      "detail": "DSA está retirado (FIPS 186-5) y es vulnerable a computación cuántica.",
+      "action": "Sustituir inmediatamente (Ed25519/ECDSA P-384 como transición, o PQC).",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "Claves DSA",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-key:SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU@home/deploy/.ssh/authorized_keys:2",
+      "asset_kind": "ssh-key",
+      "location": "home/deploy/.ssh/authorized_keys:2",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-DSA|ssh-key:SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU@home/deploy/.ssh/authorized_keys:2"
+    },
+    {
+      "rule": "KEY-RSA-WEAK",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Secure Boot db: RSA de 1024 bits",
+      "detail": "RSA < 2048 debe considerarse comprometido (RSA-1024 con ataques asistidos por IA en 2026).",
+      "action": "Reemplazar de inmediato y revocar; no reutilizar la clave.",
+      "refs": [
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves RSA menores de 2048 bits (comprometidas)",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "efi-cert",
+      "location": "UEFI:db",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-WEAK|efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "KEY-RSA-WEAK",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Certificado en disco: RSA de 1024 bits",
+      "detail": "RSA < 2048 debe considerarse comprometido (RSA-1024 con ataques asistidos por IA en 2026).",
+      "action": "Reemplazar de inmediato y revocar; no reutilizar la clave.",
+      "refs": [
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves RSA menores de 2048 bits (comprometidas)",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "certificate",
+      "location": "etc/ssl/acme/legacy-vpn.crt",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-WEAK|certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "KEY-RSA-WEAK",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Certificado embebido en firmware: RSA de 1024 bits",
+      "detail": "RSA < 2048 debe considerarse comprometido (RSA-1024 con ataques asistidos por IA en 2026).",
+      "action": "Reemplazar de inmediato y revocar; no reutilizar la clave.",
+      "refs": [
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves RSA menores de 2048 bits (comprometidas)",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "firmware-cert",
+      "location": "firmware/bmc-acme-x1.bin@0xc350",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-WEAK|fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "KEY-RSA-WEAK",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Clave SSH: RSA de 1024 bits",
+      "detail": "RSA < 2048 debe considerarse comprometido (RSA-1024 con ataques asistidos por IA en 2026).",
+      "action": "Reemplazar de inmediato y revocar; no reutilizar la clave.",
+      "refs": [
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves RSA menores de 2048 bits (comprometidas)",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-key:SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo@home/deploy/.ssh/id_rsa",
+      "asset_kind": "ssh-key",
+      "location": "home/deploy/.ssh/id_rsa",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-WEAK|ssh-key:SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo@home/deploy/.ssh/id_rsa"
+    },
+    {
+      "rule": "SSH-KEX-WEAK",
+      "severity": "critical",
+      "horizon": "now",
+      "deadline": null,
+      "title": "KEX SSH débiles",
+      "detail": "diffie-hellman-group14-sha1, diffie-hellman-group1-sha1",
+      "action": "Eliminar KEX con SHA-1 o grupo de 1024 bits.",
+      "refs": [
+        "RFC 9142 - Key Exchange Method Updates for SSH"
+      ],
+      "group_title": "KEX SSH débiles (SHA-1 / grupo 1024)",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "asset_kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "SSH-KEX-WEAK|ssh-config:3a00d9f25cef7031f1a6db7c"
+    },
+    {
+      "rule": "CERT-EXPIRED",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Certificado en disco caducado (weak.local)",
+      "detail": "Caducó el 2026-12-06T11:17:55+00:00.",
+      "action": "Renovar o retirar. En Secure Boot, aplicar las actualizaciones de certificados del fabricante/Microsoft antes de que fallen arranques o actualizaciones.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography"
+      ],
+      "group_title": "Certificados caducados",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "certificate",
+      "location": "etc/ssl/acme/legacy-vpn.crt",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "CERT-EXPIRED|certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "FW-ROT-CLASSICAL",
+      "severity": "high",
+      "horizon": "plan-2030",
+      "deadline": null,
+      "title": "Certificado embebido en firmware: EC P-256 (vulnerable a computación cuántica)",
+      "detail": "La NSA prioriza firmas de firmware y raíces de confianza en hardware: suelen no ser actualizables durante la vida útil del equipo.",
+      "action": "Raíz de confianza de firmware con algoritmo clásico (prioridad NSA). Solicitar al fabricante su hoja de ruta de firma de firmware poscuántica (CNSA 2.0: LMS/XMSS según NIST SP 800-208, o ML-DSA-87), confirmar si las claves son actualizables en campo y planificar la sustitución del hardware que no lo permita. Exigir CNSA 2.0 en nuevas compras.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NSA CNSA 2.0 - Commercial National Security Algorithm Suite 2.0",
+        "NIST SP 800-208 - Stateful hash-based signatures (LMS/XMSS)"
+      ],
+      "group_title": "Raíces de confianza de firmware / Secure Boot con algoritmo clásico",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "fw:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "asset_kind": "firmware-cert",
+      "location": "firmware/bmc-acme-x1.bin@0x1137a",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "FW-ROT-CLASSICAL|fw:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+    },
+    {
+      "rule": "SSH-CIPHER-WEAK",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Cifrados SSH débiles",
+      "detail": "aes128-cbc",
+      "action": "Usar chacha20-poly1305, aes256-gcm o aes-ctr.",
+      "refs": [],
+      "group_title": "Cifrados SSH débiles",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "asset_kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "SSH-CIPHER-WEAK|ssh-config:3a00d9f25cef7031f1a6db7c"
+    },
+    {
+      "rule": "SSH-HOSTKEY-WEAK",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Algoritmo de host key débil: ssh-rsa",
+      "detail": "ssh-dss (DSA) o ssh-rsa (firma RSA con SHA-1).",
+      "action": "Usar rsa-sha2-512/256 o ssh-ed25519 y retirar ssh-dss/ssh-rsa.",
+      "refs": [
+        "RFC 9142 - Key Exchange Method Updates for SSH"
+      ],
+      "group_title": "Algoritmos de host key SSH débiles",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "asset_kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "SSH-HOSTKEY-WEAK|ssh-config:3a00d9f25cef7031f1a6db7c"
+    },
+    {
+      "rule": "SSH-KEX-CLASSICAL",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "SSH sin intercambio de claves poscuántico",
+      "detail": "La configuración fuerza solo KEX clásicos: sesiones SSH grabadas descifrables a futuro.",
+      "action": "Actualizar a OpenSSH >= 9.9 (mlkem768x25519-sha256; por defecto desde 10.0) y priorizarlo:\n  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256\nEn equipos de red/appliances: solicitar al fabricante soporte de KEX poscuántico.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "SSH sin intercambio de claves poscuántico",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "asset_kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "SSH-KEX-CLASSICAL|ssh-config:3a00d9f25cef7031f1a6db7c"
+    },
+    {
+      "rule": "CERT-EXPIRED",
+      "severity": "medium",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Secure Boot db caducado (weak.local)",
+      "detail": "Caducó el 2026-12-06T11:17:55+00:00.",
+      "action": "Renovar o retirar. En Secure Boot, aplicar las actualizaciones de certificados del fabricante/Microsoft antes de que fallen arranques o actualizaciones.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography"
+      ],
+      "group_title": "Certificados caducados",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "efi-cert",
+      "location": "UEFI:db",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "CERT-EXPIRED|efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "CERT-EXPIRED",
+      "severity": "medium",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Certificado embebido en firmware caducado (weak.local)",
+      "detail": "Caducó el 2026-12-06T11:17:55+00:00.",
+      "action": "Renovar o retirar. En Secure Boot, aplicar las actualizaciones de certificados del fabricante/Microsoft antes de que fallen arranques o actualizaciones.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography"
+      ],
+      "group_title": "Certificados caducados",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "asset_kind": "firmware-cert",
+      "location": "firmware/bmc-acme-x1.bin@0xc350",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "CERT-EXPIRED|fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+    },
+    {
+      "rule": "KEY-RSA-2048",
+      "severity": "medium",
+      "horizon": "plan-2030",
+      "deadline": "2030-12-31",
+      "title": "Clave SSH: RSA-2048 (planificar)",
+      "detail": "Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA-2048: planificar migración",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "ssh-key:SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY@etc/ssh/ssh_host_rsa_key",
+      "asset_kind": "ssh-key",
+      "location": "etc/ssh/ssh_host_rsa_key",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-2048|ssh-key:SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY@etc/ssh/ssh_host_rsa_key"
+    },
+    {
+      "rule": "KEY-RSA-2048",
+      "severity": "medium",
+      "horizon": "plan-2030",
+      "deadline": "2030-12-31",
+      "title": "Certificado en disco: RSA-2048 (planificar)",
+      "detail": "Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA-2048: planificar migración",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "certificate:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "asset_kind": "certificate",
+      "location": "etc/ssl/acme/shop.crt",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-2048|certificate:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
+    },
+    {
+      "rule": "KEY-RSA-2048",
+      "severity": "medium",
+      "horizon": "plan-2030",
+      "deadline": "2030-12-31",
+      "title": "Clave en disco: RSA-2048 (planificar)",
+      "detail": "Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA-2048: planificar migración",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "private-key:2dabf33fcc9952787cc54d54",
+      "asset_kind": "private-key",
+      "location": "etc/ssl/acme/shop.key",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-RSA-2048|private-key:2dabf33fcc9952787cc54d54"
+    },
+    {
+      "rule": "SSH-MAC-WEAK",
+      "severity": "medium",
+      "horizon": "now",
+      "deadline": null,
+      "title": "MAC SSH débiles",
+      "detail": "hmac-md5",
+      "action": "Usar hmac-sha2-*-etm.",
+      "refs": [],
+      "group_title": "MAC SSH débiles",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh-config:3a00d9f25cef7031f1a6db7c",
+      "asset_kind": "ssh-config",
+      "location": "etc/ssh/sshd_config",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "SSH-MAC-WEAK|ssh-config:3a00d9f25cef7031f1a6db7c"
+    },
+    {
+      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "severity": "low",
+      "horizon": "plan-2035",
+      "deadline": "2035-12-31",
+      "title": "Clave SSH: Ed25519-256 (transitorio)",
+      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
+      "horizon_label": "Transitorio: migrar antes de 2035",
+      "asset_id": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@etc/ssh/ssh_host_ed25519_key.pub:1",
+      "asset_kind": "ssh-key",
+      "location": "etc/ssh/ssh_host_ed25519_key.pub:1",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-CLASSICAL-TRANSITIONAL|ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@etc/ssh/ssh_host_ed25519_key.pub:1"
+    },
+    {
+      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "severity": "low",
+      "horizon": "plan-2035",
+      "deadline": "2035-12-31",
+      "title": "Certificado en disco: EC P-256 (transitorio)",
+      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
+      "horizon_label": "Transitorio: migrar antes de 2035",
+      "asset_id": "certificate:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "asset_kind": "certificate",
+      "location": "etc/ssl/acme/shop.crt",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-CLASSICAL-TRANSITIONAL|certificate:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+    },
+    {
+      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "severity": "low",
+      "horizon": "plan-2035",
+      "deadline": "2035-12-31",
+      "title": "Clave SSH autorizada: Ed25519-256 (transitorio)",
+      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
+      "horizon_label": "Transitorio: migrar antes de 2035",
+      "asset_id": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@home/deploy/.ssh/authorized_keys:1",
+      "asset_kind": "ssh-key",
+      "location": "home/deploy/.ssh/authorized_keys:1",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-CLASSICAL-TRANSITIONAL|ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@home/deploy/.ssh/authorized_keys:1"
+    },
+    {
+      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "severity": "low",
+      "horizon": "plan-2035",
+      "deadline": "2035-12-31",
+      "title": "Clave SSH: EC P-256 (transitorio)",
+      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
+      "horizon_label": "Transitorio: migrar antes de 2035",
+      "asset_id": "ssh-key:SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ@home/deploy/.ssh/id_ecdsa",
+      "asset_kind": "ssh-key",
+      "location": "home/deploy/.ssh/id_ecdsa",
+      "exposure": "host",
+      "sources": [
+        "srv-web01"
+      ],
+      "id": "KEY-CLASSICAL-TRANSITIONAL|ssh-key:SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ@home/deploy/.ssh/id_ecdsa"
+    }
+  ]
+}

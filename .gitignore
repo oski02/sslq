@@ -49,3 +49,6 @@ env/
 
 # Google Drive
 .claude/
+
+# Example outputs are part of the repository
+!examples/*.json
