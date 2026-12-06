@@ -105,6 +105,9 @@ appliances and firmware) and the reference it is based on.
   <img src="assets/report.png" alt="sslq HTML report" width="85%">
 </p>
 
+A complete fictitious example (ACME: internal network + one server, merged) is in
+[`examples/`](examples/): HTML report in Spanish and English, Markdown, JSON and CBOM.
+
 ## Usage
 
 ```bash

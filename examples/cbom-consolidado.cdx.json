@@ -1,0 +1,1235 @@
+{
+  "$schema": "http://cyclonedx.org/schema/bom-1.6.schema.json",
+  "bomFormat": "CycloneDX",
+  "specVersion": "1.6",
+  "serialNumber": "urn:uuid:2d2e867a-7023-4120-8f6a-d87c3057e6a8",
+  "version": 1,
+  "metadata": {
+    "timestamp": "2026-12-06T19:54:29+00:00",
+    "tools": {
+      "components": [
+        {
+          "type": "application",
+          "name": "sslq",
+          "version": "2.0.0"
+        }
+      ]
+    },
+    "properties": [
+      {
+        "name": "sslq:profile",
+        "value": "nist"
+      }
+    ]
+  },
+  "components": [
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:sntrup761x25519-sha512@openssh.com",
+      "name": "sntrup761x25519-sha512@openssh.com",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "nistQuantumSecurityLevel": 1,
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:curve25519-sha256",
+      "name": "curve25519-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:curve25519-sha256@libssh.org",
+      "name": "curve25519-sha256@libssh.org",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ecdh-sha2-nistp256",
+      "name": "ecdh-sha2-nistp256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ecdh-sha2-nistp384",
+      "name": "ecdh-sha2-nistp384",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ecdh-sha2-nistp521",
+      "name": "ecdh-sha2-nistp521",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group-exchange-sha256",
+      "name": "diffie-hellman-group-exchange-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group16-sha512",
+      "name": "diffie-hellman-group16-sha512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group18-sha512",
+      "name": "diffie-hellman-group18-sha512",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group14-sha256",
+      "name": "diffie-hellman-group14-sha256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh:git.acme.local:2223",
+      "name": "ssh://git.acme.local:2223",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "cipherSuites": [
+            {
+              "name": "kex",
+              "algorithms": [
+                "alg:sntrup761x25519-sha512@openssh.com",
+                "alg:curve25519-sha256",
+                "alg:curve25519-sha256@libssh.org",
+                "alg:ecdh-sha2-nistp256",
+                "alg:ecdh-sha2-nistp384",
+                "alg:ecdh-sha2-nistp521",
+                "alg:diffie-hellman-group-exchange-sha256",
+                "alg:diffie-hellman-group16-sha512",
+                "alg:diffie-hellman-group18-sha512",
+                "alg:diffie-hellman-group14-sha256"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:banner",
+          "value": "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group14-sha1",
+      "name": "diffie-hellman-group14-sha1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:diffie-hellman-group1-sha1",
+      "name": "diffie-hellman-group1-sha1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh:bastion.acme.local:2222",
+      "name": "ssh://bastion.acme.local:2222",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "ssh",
+          "version": "2.0",
+          "cipherSuites": [
+            {
+              "name": "kex",
+              "algorithms": [
+                "alg:curve25519-sha256",
+                "alg:diffie-hellman-group14-sha1",
+                "alg:diffie-hellman-group1-sha1"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:banner",
+          "value": "SSH-2.0-OpenSSH_9.6p1 Ubuntu-3ubuntu13.20"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:secp256r1",
+      "name": "secp256r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 128
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:secp384r1",
+      "name": "secp384r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 192
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:secp521r1",
+      "name": "secp521r1",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:x25519",
+      "name": "x25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 128
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:x448",
+      "name": "x448",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 224
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ffdhe2048",
+      "name": "ffdhe2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 112
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ffdhe3072",
+      "name": "ffdhe3072",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 128
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ffdhe4096",
+      "name": "ffdhe4096",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "key-agree",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "keygen"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 152
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:legacy.acme.local:9444",
+      "name": "tls://legacy.acme.local:9444",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS 1.3 key exchange groups",
+              "algorithms": [
+                "alg:secp256r1",
+                "alg:secp384r1",
+                "alg:secp521r1",
+                "alg:x25519",
+                "alg:x448",
+                "alg:ffdhe2048",
+                "alg:ffdhe3072",
+                "alg:ffdhe4096"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:versions",
+          "value": "TLSv1.0,TLSv1.1,TLSv1.2,TLSv1.3"
+        },
+        {
+          "name": "sslq:preferred_group",
+          "value": "x25519"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA-1024",
+      "name": "RSA-1024",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown",
+          "parameterSetIdentifier": "1024",
+          "classicalSecurityLevel": 80
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:sha1WithRSAEncryption",
+      "name": "sha1WithRSAEncryption",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "name": "weak.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=weak.local",
+          "issuerName": "CN=weak.local",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2026-12-06T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:sha1WithRSAEncryption",
+          "subjectPublicKeyRef": "alg:RSA-1024",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "tls://legacy.acme.local:9444"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:X25519MLKEM768",
+      "name": "X25519MLKEM768",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "kem",
+          "nistQuantumSecurityLevel": 3,
+          "cryptoFunctions": [
+            "encapsulate",
+            "decapsulate"
+          ],
+          "executionEnvironment": "unknown",
+          "parameterSetIdentifier": "768"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:shop.acme.local:9443",
+      "name": "tls://shop.acme.local:9443",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS 1.3 key exchange groups",
+              "algorithms": [
+                "alg:secp256r1",
+                "alg:secp384r1",
+                "alg:secp521r1",
+                "alg:x25519",
+                "alg:x448",
+                "alg:ffdhe2048",
+                "alg:ffdhe3072",
+                "alg:X25519MLKEM768"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:versions",
+          "value": "TLSv1.2,TLSv1.3"
+        },
+        {
+          "name": "sslq:preferred_group",
+          "value": "X25519MLKEM768"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:RSA-2048",
+      "name": "RSA-2048",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown",
+          "parameterSetIdentifier": "2048",
+          "classicalSecurityLevel": 112
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ecdsa-with-SHA256",
+      "name": "ecdsa-with-SHA256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "name": "localhost",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=localhost",
+          "issuerName": "CN=Lab CA P256",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2028-01-07T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:ecdsa-with-SHA256",
+          "subjectPublicKeyRef": "alg:RSA-2048",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "tls://shop.acme.local:9443"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:ECDSA-P-256",
+      "name": "ECDSA-P-256",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown",
+          "classicalSecurityLevel": 128,
+          "curve": "secp256r1"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "name": "Lab CA P256",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Lab CA P256",
+          "issuerName": "CN=Lab CA P256",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2036-12-02T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:ecdsa-with-SHA256",
+          "subjectPublicKeyRef": "alg:ECDSA-P-256",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "tls://shop.acme.local:9443"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "tls:mail.acme.local:2525",
+      "name": "smtp+tls://mail.acme.local:2525",
+      "cryptoProperties": {
+        "assetType": "protocol",
+        "protocolProperties": {
+          "type": "tls",
+          "version": "1.3",
+          "cipherSuites": [
+            {
+              "name": "TLS 1.3 key exchange groups",
+              "algorithms": [
+                "alg:secp256r1",
+                "alg:secp384r1",
+                "alg:secp521r1",
+                "alg:x25519",
+                "alg:x448",
+                "alg:ffdhe2048",
+                "alg:ffdhe3072",
+                "alg:X25519MLKEM768"
+              ]
+            }
+          ]
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:versions",
+          "value": "TLSv1.2,TLSv1.3"
+        },
+        {
+          "name": "sslq:preferred_group",
+          "value": "X25519MLKEM768"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:Ed25519",
+      "name": "Ed25519",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown",
+          "parameterSetIdentifier": "256"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@etc/ssh/ssh_host_ed25519_key.pub:1",
+      "name": "etc/ssh/ssh_host_ed25519_key.pub:1",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "alg:Ed25519",
+          "format": "ssh",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY@etc/ssh/ssh_host_rsa_key",
+      "name": "etc/ssh/ssh_host_rsa_key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "alg:RSA-2048",
+          "format": "ssh",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "name": "localhost",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=localhost",
+          "issuerName": "CN=Lab CA P256",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2028-01-07T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:ecdsa-with-SHA256",
+          "subjectPublicKeyRef": "alg:RSA-2048",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "etc/ssl/acme/shop.crt"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "name": "Lab CA P256",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Lab CA P256",
+          "issuerName": "CN=Lab CA P256",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2036-12-02T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:ecdsa-with-SHA256",
+          "subjectPublicKeyRef": "alg:ECDSA-P-256",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "etc/ssl/acme/shop.crt"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "name": "weak.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=weak.local",
+          "issuerName": "CN=weak.local",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2026-12-06T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:sha1WithRSAEncryption",
+          "subjectPublicKeyRef": "alg:RSA-1024",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "etc/ssl/acme/legacy-vpn.crt"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "certificate"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "private-key:2dabf33fcc9952787cc54d54",
+      "name": "etc/ssl/acme/shop.key",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "alg:RSA-2048",
+          "format": "PEM",
+          "size": 2048
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo@home/deploy/.ssh/id_rsa",
+      "name": "home/deploy/.ssh/id_rsa",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "alg:RSA-1024",
+          "format": "ssh",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ@home/deploy/.ssh/id_ecdsa",
+      "name": "home/deploy/.ssh/id_ecdsa",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "private-key",
+          "algorithmRef": "alg:ECDSA-P-256",
+          "format": "ssh",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@home/deploy/.ssh/authorized_keys:1",
+      "name": "home/deploy/.ssh/authorized_keys:1",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "alg:Ed25519",
+          "format": "ssh",
+          "size": 256
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "alg:DSA",
+      "name": "DSA",
+      "cryptoProperties": {
+        "assetType": "algorithm",
+        "algorithmProperties": {
+          "primitive": "signature",
+          "nistQuantumSecurityLevel": 0,
+          "cryptoFunctions": [
+            "sign",
+            "verify"
+          ],
+          "executionEnvironment": "unknown",
+          "parameterSetIdentifier": "1024"
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "ssh-key:SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU@home/deploy/.ssh/authorized_keys:2",
+      "name": "home/deploy/.ssh/authorized_keys:2",
+      "cryptoProperties": {
+        "assetType": "related-crypto-material",
+        "relatedCryptoMaterialProperties": {
+          "type": "public-key",
+          "algorithmRef": "alg:DSA",
+          "format": "ssh",
+          "size": 1024
+        }
+      }
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "name": "weak.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=weak.local",
+          "issuerName": "CN=weak.local",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2026-12-06T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:sha1WithRSAEncryption",
+          "subjectPublicKeyRef": "alg:RSA-1024",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "UEFI:db"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "efi-cert"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "name": "weak.local",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=weak.local",
+          "issuerName": "CN=weak.local",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2026-12-06T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:sha1WithRSAEncryption",
+          "subjectPublicKeyRef": "alg:RSA-1024",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "firmware/bmc-acme-x1.bin@0xc350"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "firmware-cert"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+        }
+      ]
+    },
+    {
+      "type": "cryptographic-asset",
+      "bom-ref": "fw:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "name": "Lab CA P256",
+      "cryptoProperties": {
+        "assetType": "certificate",
+        "certificateProperties": {
+          "subjectName": "CN=Lab CA P256",
+          "issuerName": "CN=Lab CA P256",
+          "notValidBefore": "2026-12-05T11:17:55+00:00",
+          "notValidAfter": "2036-12-02T11:17:55+00:00",
+          "signatureAlgorithmRef": "alg:ecdsa-with-SHA256",
+          "subjectPublicKeyRef": "alg:ECDSA-P-256",
+          "certificateFormat": "X.509",
+          "certificateExtension": "crt"
+        }
+      },
+      "properties": [
+        {
+          "name": "sslq:location",
+          "value": "firmware/bmc-acme-x1.bin@0x1137a"
+        },
+        {
+          "name": "sslq:kind",
+          "value": "firmware-cert"
+        },
+        {
+          "name": "sslq:sha256",
+          "value": "a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+        }
+      ]
+    }
+  ],
+  "dependencies": [
+    {
+      "ref": "ssh:git.acme.local:2223",
+      "dependsOn": [
+        "alg:curve25519-sha256",
+        "alg:curve25519-sha256@libssh.org",
+        "alg:diffie-hellman-group-exchange-sha256",
+        "alg:diffie-hellman-group14-sha256",
+        "alg:diffie-hellman-group16-sha512",
+        "alg:diffie-hellman-group18-sha512",
+        "alg:ecdh-sha2-nistp256",
+        "alg:ecdh-sha2-nistp384",
+        "alg:ecdh-sha2-nistp521",
+        "alg:sntrup761x25519-sha512@openssh.com"
+      ]
+    },
+    {
+      "ref": "ssh:bastion.acme.local:2222",
+      "dependsOn": [
+        "alg:curve25519-sha256",
+        "alg:diffie-hellman-group1-sha1",
+        "alg:diffie-hellman-group14-sha1"
+      ]
+    },
+    {
+      "ref": "tls:legacy.acme.local:9444",
+      "dependsOn": [
+        "alg:ffdhe2048",
+        "alg:ffdhe3072",
+        "alg:ffdhe4096",
+        "alg:secp256r1",
+        "alg:secp384r1",
+        "alg:secp521r1",
+        "alg:x25519",
+        "alg:x448",
+        "cert:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
+      ]
+    },
+    {
+      "ref": "cert:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "dependsOn": [
+        "alg:RSA-1024",
+        "alg:sha1WithRSAEncryption"
+      ]
+    },
+    {
+      "ref": "tls:shop.acme.local:9443",
+      "dependsOn": [
+        "alg:X25519MLKEM768",
+        "alg:ffdhe2048",
+        "alg:ffdhe3072",
+        "alg:secp256r1",
+        "alg:secp384r1",
+        "alg:secp521r1",
+        "alg:x25519",
+        "alg:x448",
+        "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+        "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+      ]
+    },
+    {
+      "ref": "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "dependsOn": [
+        "alg:RSA-2048",
+        "alg:ecdsa-with-SHA256"
+      ]
+    },
+    {
+      "ref": "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "dependsOn": [
+        "alg:ECDSA-P-256",
+        "alg:ecdsa-with-SHA256"
+      ]
+    },
+    {
+      "ref": "tls:mail.acme.local:2525",
+      "dependsOn": [
+        "alg:X25519MLKEM768",
+        "alg:ffdhe2048",
+        "alg:ffdhe3072",
+        "alg:secp256r1",
+        "alg:secp384r1",
+        "alg:secp521r1",
+        "alg:x25519",
+        "alg:x448",
+        "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+        "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@etc/ssh/ssh_host_ed25519_key.pub:1",
+      "dependsOn": [
+        "alg:Ed25519"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:r3AKyJYUkrgfVhbOzr7eu5qPgfjVJEJYpjusfzcUWYY@etc/ssh/ssh_host_rsa_key",
+      "dependsOn": [
+        "alg:RSA-2048"
+      ]
+    },
+    {
+      "ref": "certificate:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "dependsOn": [
+        "alg:RSA-2048",
+        "alg:ecdsa-with-SHA256"
+      ]
+    },
+    {
+      "ref": "certificate:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "dependsOn": [
+        "alg:ECDSA-P-256",
+        "alg:ecdsa-with-SHA256"
+      ]
+    },
+    {
+      "ref": "certificate:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "dependsOn": [
+        "alg:RSA-1024",
+        "alg:sha1WithRSAEncryption"
+      ]
+    },
+    {
+      "ref": "private-key:2dabf33fcc9952787cc54d54",
+      "dependsOn": [
+        "alg:RSA-2048"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:u4wPC3qri4wXqEiiLhHe4ZUyRRwnUSFqboQour7jQqo@home/deploy/.ssh/id_rsa",
+      "dependsOn": [
+        "alg:RSA-1024"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:FhfNzBVWchmldzHr3Z940weuHAeOFyZD5gep8ekBLbQ@home/deploy/.ssh/id_ecdsa",
+      "dependsOn": [
+        "alg:ECDSA-P-256"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:gnW+V6vso8Hyjg/Dq/bSkY50tuAURv+wKOpzfxHxMOs@home/deploy/.ssh/authorized_keys:1",
+      "dependsOn": [
+        "alg:Ed25519"
+      ]
+    },
+    {
+      "ref": "ssh-key:SHA256:/LIxkXbtuddp3HsZIPSclF382O+sSfaO1QLxK+jW2XU@home/deploy/.ssh/authorized_keys:2",
+      "dependsOn": [
+        "alg:DSA"
+      ]
+    },
+    {
+      "ref": "efi:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "dependsOn": [
+        "alg:RSA-1024",
+        "alg:sha1WithRSAEncryption"
+      ]
+    },
+    {
+      "ref": "fw:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486",
+      "dependsOn": [
+        "alg:RSA-1024",
+        "alg:sha1WithRSAEncryption"
+      ]
+    },
+    {
+      "ref": "fw:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "dependsOn": [
+        "alg:ECDSA-P-256",
+        "alg:ecdsa-with-SHA256"
+      ]
+    }
+  ]
+}

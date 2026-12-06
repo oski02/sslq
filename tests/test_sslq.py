@@ -182,3 +182,22 @@ def test_merge_sources(tmp_path):
     assert len(merged) == 1 and merged[0]["sources"] == ["perimetro", "int"]
     assert merged[0]["exposure"] == "external"
     assert findings and findings[0]["sources"] == ["perimetro", "int"]
+
+
+def test_firmware_carving_small_ec_cert(tmp_path):
+    import datetime
+    from cryptography import x509
+    from cryptography.hazmat.primitives import hashes, serialization
+    from cryptography.hazmat.primitives.asymmetric import ec
+    from cryptography.x509.oid import NameOID
+    from sslqlib.hostscan import scan_firmware
+    k = ec.generate_private_key(ec.SECP256R1())
+    n = x509.Name([x509.NameAttribute(NameOID.COMMON_NAME, "fw")])
+    now = datetime.datetime.now(datetime.timezone.utc)
+    c = (x509.CertificateBuilder().subject_name(n).issuer_name(n).public_key(k.public_key()).serial_number(1)
+         .not_valid_before(now).not_valid_after(now + datetime.timedelta(days=1)).sign(k, hashes.SHA256()))
+    img = tmp_path / "fw.bin"
+    img.write_bytes(os.urandom(4096) + c.public_bytes(serialization.Encoding.DER) + os.urandom(4096))
+    found = [a for a in scan_firmware(str(img)) if a["kind"] == "firmware-cert"]
+    assert found and found[0]["details"]["curve"] == "P-256"
+    assert rules_of(found[0])["FW-ROT-CLASSICAL"] == "high"

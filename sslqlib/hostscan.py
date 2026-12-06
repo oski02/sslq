@@ -279,7 +279,7 @@ def scan_firmware(path: str, max_bytes: int = 512 * 1024 * 1024) -> List[Dict]:
     while i != -1 and i + 4 < len(data):
         ln = struct.unpack("!H", data[i + 2:i + 4])[0]
         # a certificate starts with SEQUENCE(30 82 LL LL) SEQUENCE(30 82 ...) for tbsCertificate
-        if 300 <= ln <= 16384 and data[i + 4:i + 6] == b"\x30\x82":
+        if 200 <= ln <= 16384 and data[i + 4:i + 6] in (b"\x30\x82", b"\x30\x81"):
             try:
                 c = x509.load_der_x509_certificate(data[i:i + 4 + ln])
                 info = cert_info(c)
