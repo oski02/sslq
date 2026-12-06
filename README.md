@@ -101,12 +101,23 @@ appliances and firmware) and the reference it is based on.
 * **Baseline diff** (`--baseline previous.json`): new, resolved and *unverified* findings (an unreachable asset is never reported as fixed)
 * **Exit code** `2` with `--fail-on high` (or `critical`, `medium`, `low`) for CI and monitoring
 
+### Example report
+
+Fictitious company ACME: internal network scan + one server (files, `sshd_config`, Secure Boot and
+BMC firmware), consolidated with `--merge`. All names and keys are test material. Full files
+(HTML in Spanish and English, Markdown, JSON, CBOM) are in [`examples/`](examples/).
+
+**Summary, sources and action plan**
+
 <p align="center">
-  <img src="assets/report.png" alt="sslq HTML report" width="85%">
+  <img src="assets/example-report-plan.png" alt="Example report: summary, scan sources and action plan" width="90%">
 </p>
 
-A complete fictitious example (ACME: internal network + one server, merged) is in
-[`examples/`](examples/): HTML report in Spanish and English, Markdown, JSON and CBOM.
+**Inventory**
+
+<p align="center">
+  <img src="assets/example-report-inventory.png" alt="Example report: network services, certificates, firmware and keys" width="90%">
+</p>
 
 ## Usage
 

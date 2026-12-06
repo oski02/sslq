@@ -16,6 +16,12 @@ the firmware image are test material.
 | [`escaneo-red-interna.json`](escaneo-red-interna.json) | Escaneo de red interna (entrada del `--merge`) |
 | [`escaneo-srv-web01.json`](escaneo-srv-web01.json) | Escaneo de host: ficheros, `sshd_config`, Secure Boot `db` y firmware (entrada del `--merge`) |
 
+## Vista previa
+
+![Resumen, orígenes y plan de acción](../assets/example-report-plan.png)
+
+![Inventario](../assets/example-report-inventory.png)
+
 ## Cómo se generó
 
 ```bash
