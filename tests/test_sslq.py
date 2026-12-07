@@ -7,8 +7,10 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), ".."))
 
 from sslqlib import tlsprobe  # noqa: E402
 from sslqlib.hostscan import parse_signature_list, parse_sshd_config  # noqa: E402
-from sslqlib.inventory import diff_baseline, finalize, parse_nmap_xml, parse_target  # noqa: E402
+from sslqlib.inventory import diff_baseline, finalize, meta, parse_nmap_xml, parse_target, summarize  # noqa: E402
+from sslqlib.report import console, html_report, markdown  # noqa: E402
 from sslqlib.rules import evaluate  # noqa: E402
+from sslqlib.sshprobe import analyze_ssh_algs  # noqa: E402
 
 
 def rules_of(asset, profile="nist"):
@@ -126,8 +128,12 @@ def test_cert_classification_ladder():
     def r(d, ctx=None):
         return rules_of({"kind": "certificate", "location": "l", "details": d, "context": ctx or {}})
     assert r(cert(key_size=1024))["KEY-RSA-WEAK"] == "critical"
-    assert r(cert())["KEY-RSA-2048"] == "medium"
-    assert r(cert(key_size=4096))["KEY-CLASSICAL-TRANSITIONAL"] == "low"
+    assert r(cert())["KEY-RSA-2048"] == "high"
+    for strong in (cert(key_size=3072), cert(key_size=4096), cert(key_type="EC", key_size=384, curve="P-384"),
+                   cert(key_type="EC", key_size=521, curve="P-521")):
+        assert r(strong)["KEY-CLASSICAL-STRONG"] == "medium"
+    assert r(cert(key_type="EC", key_size=256, curve="P-256"))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
+    assert r(cert(key_type="Ed25519", key_size=256))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
     assert r(cert(key_type="EC", key_size=256, curve="P-256"),
              {"origin": "network", "position": "intermediate"})["CERT-CA-P256"] == "high"
     assert r(cert(sig_hash="SHA1"))["CERT-SIG-WEAK"] == "critical"
@@ -201,3 +207,64 @@ def test_firmware_carving_small_ec_cert(tmp_path):
     found = [a for a in scan_firmware(str(img)) if a["kind"] == "firmware-cert"]
     assert found and found[0]["details"]["curve"] == "P-256"
     assert rules_of(found[0])["FW-ROT-CLASSICAL"] == "high"
+
+
+# ----------------------------------------------------------------- SSH rules and rendering
+
+def ssh(host="h", kex=("mlkem768x25519-sha256",), macs=("hmac-sha2-256-etm@openssh.com",)):
+    d = {"banner": "SSH-2.0-x", "kex": list(kex), "hostkey": [], "macs": list(macs),
+         "analysis": analyze_ssh_algs(list(kex), [], [], list(macs))}
+    return {"kind": "ssh-service", "id": f"ssh:{host}:22", "location": f"ssh://{host}:22", "details": d}
+
+
+def report_of(assets, lang="es"):
+    assets, findings = finalize(assets, "nist", lang)
+    return {"meta": meta("nist", lang, {}), "summary": summarize(findings), "assets": assets, "findings": findings}
+
+
+def test_ssh_sha1_mac_and_sntrup_only():
+    r = rules_of(ssh(kex=["sntrup761x25519-sha512@openssh.com"], macs=["hmac-sha1", "umac-64@openssh.com"]))
+    assert r["SSH-MAC-SHA1"] == "low" and r["SSH-MAC-WEAK"] == "medium"
+    assert r["SSH-KEX-NOT-MLKEM"] == "low" and r["SSH-KEX-PQC"] == "info"
+    ok = rules_of(ssh(kex=["mlkem768x25519-sha256", "sntrup761x25519-sha512"]))
+    assert "SSH-KEX-NOT-MLKEM" not in ok and "SSH-MAC-SHA1" not in ok
+    assert "SSH-KEX-NOT-MLKEM" not in rules_of(ssh(kex=["curve25519-sha256"]))
+
+
+def test_verbose_console_and_reports_show_each_assets_algorithms():
+    rep = report_of([ssh("a", macs=["hmac-md5"]), ssh("b", macs=["umac-64@openssh.com"])])
+    assert "hmac-md5" not in console(rep) and "Usa -v" in console(rep)
+    assert "Usa -v" not in console(rep, True)
+    for out in (console(rep, True), markdown(rep), html_report(rep)):
+        assert "hmac-md5" in out and "umac-64@openssh.com" in out
+
+
+def test_singular_and_plural():
+    one = console(report_of([ssh(macs=["hmac-md5"])]))
+    assert "1 activo inventariado " in one and "(1 activo afectado)" in one
+    assert "2 assets inventoried" in console(report_of([ssh("a"), ssh("b")], "en"))
+
+
+def test_classical_ssh_host_keys_are_high():
+    a = ssh()
+    a["details"]["hostkey"] = ["rsa-sha2-512", "ssh-ed25519"]
+    f = {x["rule"]: x for x in evaluate(a)}["SSH-HOSTKEY-CLASSICAL"]
+    assert (f["severity"], f["horizon"]) == ("high", "now")
+
+
+def test_post_quantum_ssh_host_key():
+    a = ssh()
+    a["details"]["hostkey"] = ["ssh-mldsa44-ed25519"]
+    r = rules_of(a)
+    assert r["SSH-HOSTKEY-PQC"] == "info" and "SSH-HOSTKEY-CLASSICAL" not in r
+    a["details"]["hostkey"].append("ssh-ed25519")
+    f = {x["rule"]: x for x in evaluate(a)}
+    assert f["SSH-HOSTKEY-CLASSICAL"]["detail"]["es"].startswith("ssh-ed25519.")
+
+
+def test_ssh_p384_p521_host_keys_are_medium():
+    a = ssh()
+    a["details"]["hostkey"] = ["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521"]
+    assert rules_of(a)["SSH-HOSTKEY-CLASSICAL"] == "medium"
+    a["details"]["hostkey"].append("rsa-sha2-512")
+    assert rules_of(a)["SSH-HOSTKEY-CLASSICAL"] == "high"
