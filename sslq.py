@@ -81,7 +81,7 @@ def build_parser() -> argparse.ArgumentParser:
     o.add_argument("--baseline", help="previous sslq JSON to diff against (new / resolved findings)")
     o.add_argument("--fail-on", choices=["critical", "high", "medium", "low", "none"], default="none",
                    help="exit code 2 if a finding at or above this severity exists")
-    o.add_argument("-v", "--verbose", action="store_true", help="show locations and actions in console")
+    o.add_argument("-v", "--verbose", action="store_true", help="show locations, affected algorithms and actions in console")
     o.add_argument("-q", "--quiet", action="store_true", help="no console report")
     o.add_argument("--no-color", action="store_true")
     o.add_argument("--version", action="version", version=f"sslq {__version__}")

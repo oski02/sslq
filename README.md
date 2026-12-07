@@ -96,9 +96,9 @@ Each finding has a severity, a horizon and an action:
 | Severity | Examples | Horizon |
 |---|---|---|
 | CRITICAL | RSA < 2048, DSA, MD5/SHA-1 signatures, SSLv3, NULL/EXPORT/RC4/anon suites, `ssh-dss`, `diffie-hellman-group1-sha1` | Immediate |
-| HIGH | **Classical-only key exchange on TLS/SSH** (harvest-now-decrypt-later, fixable today), no TLS 1.3, static RSA key exchange, TLS 1.0/1.1, expired certificates, **classical firmware / Secure Boot roots of trust** (NSA priority), public CA with ECDSA P-256 in the chain (Chrome, 2027-03-15) | Immediate / dated |
-| MEDIUM | RSA-2048 (secure today, deprecated after 2030), ML-KEM supported but not preferred, certificates expiring in < 14 days, external service with a non-public chain | Plan before 2030 / immediate |
-| LOW | RSA >= 3072, ECC, EdDSA (transitional: they only buy time against classical attacks), public certificates valid > 100 days | Before 2035 / 2027-03-15 |
+| HIGH | **Classical-only key exchange on TLS/SSH** (harvest-now-decrypt-later, fixable today), no TLS 1.3, static RSA key exchange, TLS 1.0/1.1, expired certificates, **classical firmware / Secure Boot roots of trust** (NSA priority), public CA with ECDSA P-256 in the chain (Chrome, 2027-03-15), **any RSA or elliptic-curve key**, including SSH host keys (quantum-vulnerable) | Immediate / dated |
+| MEDIUM | ML-KEM supported but not preferred, certificates expiring in < 14 days, external service with a non-public chain | Plan before 2030 / immediate |
+| LOW | Public certificates valid > 100 days | Before 2035 / 2027-03-15 |
 | INFO | ML-KEM / ML-DSA / SLH-DSA in use | Keep |
 
 `--profile cnsa2` applies NSA CNSA 2.0 instead: ML-KEM-1024 for key establishment, ML-DSA-87 for
@@ -110,7 +110,7 @@ appliances and firmware) and the reference it is based on.
 
 ## Outputs
 
-* **Console** summary grouped by horizon (`-v` adds locations and remediation commands)
+* **Console** summary grouped by horizon (`-v` adds locations, finding details such as the affected algorithms, and remediation commands)
 * **HTML / Markdown** report structured on the three NSA steps: inventory, assess risk, prioritise and implement
 * **JSON** with every asset and finding (`-j`)
 * **CycloneDX 1.6 CBOM** (`--cbom`), validated against the official schema, to merge with software CBOMs from other tools
@@ -257,10 +257,12 @@ fixed and what could not be verified.
 | `TLS-CHAIN-NOT-PUBLIC` | MEDIUM | External service with a non-public chain (private CA or TLS interception) |
 | `SSH-KEX-CLASSICAL` / `SSH-KEX-PQC` | HIGH / INFO | SSH without / with post-quantum KEX |
 | `SSH-KEX-WEAK`, `SSH-HOSTKEY-WEAK`, `SSH-CIPHER-WEAK`, `SSH-MAC-WEAK` | CRITICAL-MEDIUM | Legacy SSH algorithms |
-| `SSH-HOSTKEY-CLASSICAL` | LOW | Classical SSH host keys (no standard PQC host keys yet) |
+| `SSH-KEX-NOT-MLKEM` | LOW | Post-quantum SSH KEX offered, but no ML-KEM (e.g. only `sntrup761x25519`) |
+| `SSH-MAC-SHA1` | LOW | HMAC-SHA1 MACs offered |
+| `SSH-HOSTKEY-CLASSICAL` / `SSH-HOSTKEY-PQC` | HIGH / INFO | Classical / post-quantum (`ssh-mldsa44-ed25519`, OpenSSH 10.6+) SSH host keys |
 | `KEY-RSA-WEAK`, `KEY-DSA`, `KEY-EC-WEAK` | CRITICAL | Broken key sizes or algorithms |
-| `KEY-RSA-2048` | MEDIUM | Plan migration before 2030 |
-| `KEY-CLASSICAL-TRANSITIONAL` | LOW | RSA >= 3072, ECC, EdDSA: acceptable until 2030, disallowed after 2035 |
+| `KEY-RSA-2048` | HIGH | Migrate as soon as possible (NIST limit: 2030) |
+| `KEY-CLASSICAL-TRANSITIONAL` | HIGH | RSA >= 3072, ECC, EdDSA: migrate as soon as possible (disallowed after 2035) |
 | `KEY-PQC` | INFO | ML-DSA / SLH-DSA / ML-KEM key |
 | `CERT-SIG-WEAK` | CRITICAL | MD5/SHA-1 signature on a non-root certificate |
 | `CERT-EXPIRED` / `CERT-EXPIRING` | HIGH / MEDIUM | Expired / expiring in < 14 days |

@@ -37,6 +37,7 @@ REFS = {
     "RFC7465": "RFC 7465 - Prohibiting RC4 Cipher Suites",
     "RFC9142": "RFC 9142 - Key Exchange Method Updates for SSH",
     "SEGUINFO": "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica",
+    "OPENSSH": "OpenSSH release notes (10.6, 2026-10-06) - https://www.openssh.com/releasenotes.html",
     "SC081": "CA/Browser Forum Ballot SC-081v3 (TLS certificate validity reduction)",
 }
 
@@ -71,6 +72,16 @@ ACT_SSH_PQC = T(
     "Upgrade to OpenSSH >= 9.9 (mlkem768x25519-sha256; default since 10.0) and prefer it:\n"
     "  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256\n"
     "Network devices/appliances: request post-quantum KEX support from the vendor.")
+
+ACT_SSH_MAC = T(
+    "En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:\n"
+    "  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\n"
+    "Validar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.\n"
+    "Los clientes muy antiguos pueden dejar de conectar.",
+    "In sshd_config (or a sshd_config.d file), remove weak and SHA-1 MACs:\n"
+    "  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\n"
+    "Validate with 'sshd -t', reload the service and test before closing the current session.\n"
+    "Very old clients may stop connecting.")
 
 ACT_CERT_PLAN = T(
     "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y "
@@ -174,18 +185,20 @@ def key_rules(d: Dict, origin: str, profile: str, what_es: str, what_en: str) ->
                      ACT_CERT_PLAN, ["CNSA2"]))
         return out
     if kt.startswith("RSA") and size == 2048:
-        out.append(F("KEY-RSA-2048", "medium", "plan-2030",
-                     T(f"{what_es}: RSA-2048 (planificar)", f"{what_en}: RSA-2048 (plan)"),
-                     T("Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).",
-                       "Secure today against classical attacks; deprecated after 2030 and disallowed after 2035 "
-                       "(NIST IR 8547)."), ACT_CERT_PLAN, ["IR8547", "SEGUINFO"], deadline="2030-12-31"))
+        out.append(F("KEY-RSA-2048", "high", "now",
+                     T(f"{what_es}: RSA-2048 (migrar cuanto antes)", f"{what_en}: RSA-2048 (migrate as soon as possible)"),
+                     T("Vulnerable a computación cuántica: migrar cuanto antes. Límite de NIST IR 8547: obsoleto tras "
+                       "2030 y prohibido tras 2035.",
+                       "Quantum-vulnerable: migrate as soon as possible. NIST IR 8547 limit: deprecated after 2030 "
+                       "and disallowed after 2035."), ACT_CERT_PLAN, ["NSA2026", "IR8547", "SEGUINFO"],
+                     deadline="2030-12-31"))
         return out
-    out.append(F("KEY-CLASSICAL-TRANSITIONAL", "low", "plan-2035",
-                 T(f"{what_es}: {label} (transitorio)", f"{what_en}: {label} (transitional)"),
+    out.append(F("KEY-CLASSICAL-TRANSITIONAL", "high", "now",
+                 T(f"{what_es}: {label} (migrar cuanto antes)", f"{what_en}: {label} (migrate as soon as possible)"),
                  T("Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. "
-                   "Aceptable hasta 2030; prohibido tras 2035.",
+                   "Migrar cuanto antes; prohibido tras 2035.",
                    "More bits or ECC do not resist Shor: they only buy time against classical cryptanalysis. "
-                   "Acceptable until 2030; disallowed after 2035."), ACT_CERT_PLAN, ["IR8547", "SEGUINFO"],
+                   "Migrate as soon as possible; disallowed after 2035."), ACT_CERT_PLAN, ["NSA2026", "IR8547", "SEGUINFO"],
                  deadline="2035-12-31"))
     return out
 
@@ -395,6 +408,12 @@ def ssh_rules(d: Dict, profile: str, from_config: bool = False) -> List[Dict]:
                      T("Correcto.", "Good."),
                      T("Preferir mlkem768x25519-sha256 (FIPS 203) sobre sntrup761.",
                        "Prefer mlkem768x25519-sha256 (FIPS 203) over sntrup761."), ["FIPS203"]))
+    if a.get("pqc_kex") and not any(k.startswith("mlkem") for k in a["pqc_kex"]):
+        out.append(F("SSH-KEX-NOT-MLKEM", "low", "plan-2030",
+                     T("SSH poscuántico sin ML-KEM (FIPS 203)", "Post-quantum SSH without ML-KEM (FIPS 203)"),
+                     T(f"{', '.join(a['pqc_kex'])}: híbrido poscuántico, pero no es el estándar de NIST.",
+                       f"{', '.join(a['pqc_kex'])}: post-quantum hybrid, but not the NIST standard."),
+                     ACT_SSH_PQC, ["FIPS203"]))
     if profile == "cnsa2" and not a.get("mlkem1024_kex"):
         out.append(F("CNSA2-SSH-KEX", "high", "plan-2030",
                      T("SSH sin ML-KEM-1024 (CNSA 2.0)", "SSH without ML-KEM-1024 (CNSA 2.0)"),
@@ -423,16 +442,35 @@ def ssh_rules(d: Dict, profile: str, from_config: bool = False) -> List[Dict]:
     if a.get("weak_macs"):
         out.append(F("SSH-MAC-WEAK", "medium", "now", T("MAC SSH débiles", "Weak SSH MACs"),
                      T(", ".join(a["weak_macs"]), ", ".join(a["weak_macs"])),
-                     T("Usar hmac-sha2-*-etm.", "Use hmac-sha2-*-etm."), []))
+                     ACT_SSH_MAC, []))
+    if a.get("sha1_macs"):
+        out.append(F("SSH-MAC-SHA1", "low", "plan-2030", T("MAC SSH con SHA-1", "SSH MACs using SHA-1"),
+                     T(", ".join(a["sha1_macs"]), ", ".join(a["sha1_macs"])),
+                     ACT_SSH_MAC, []))
     if not from_config and d.get("hostkey"):
-        out.append(F("SSH-HOSTKEY-CLASSICAL", "low", "plan-2035",
-                     T("Claves de host SSH clásicas", "Classical SSH host keys"),
-                     T(f"{', '.join(d['hostkey'])}. Aún no hay claves de host PQC estandarizadas en OpenSSH; "
-                       "el riesgo es de suplantación futura, no retroactivo.",
-                       f"{', '.join(d['hostkey'])}. No standardised PQC host keys in OpenSSH yet; the risk is future "
-                       "impersonation, not retroactive."),
-                     T("Inventariar y monitorizar; priorizar el KEX poscuántico.",
-                       "Inventory and monitor; prioritise post-quantum KEX."), ["IR8547"]))
+        # Read from the raw list, so reports saved by earlier versions are classified correctly on --merge.
+        pq = [h for h in d["hostkey"] if h.startswith("ssh-mldsa44-ed25519")]
+        classical = [h for h in d["hostkey"] if h not in pq]
+        if pq:
+            out.append(F("SSH-HOSTKEY-PQC", "info", "monitor",
+                         T(f"Clave de host SSH poscuántica: {', '.join(pq)}",
+                           f"Post-quantum SSH host key: {', '.join(pq)}"),
+                         T("Firma híbrida ML-DSA-44 + Ed25519.", "Hybrid ML-DSA-44 + Ed25519 signature."),
+                         T("Mantener.", "Keep."), ["OPENSSH", "FIPS203"]))
+        if classical:
+            out.append(F("SSH-HOSTKEY-CLASSICAL", "high", "now",
+                         T("Claves de host SSH clásicas", "Classical SSH host keys"),
+                         T(f"{', '.join(classical)}. Vulnerables a computación cuántica; el riesgo es de "
+                           "suplantación futura, no retroactivo.",
+                           f"{', '.join(classical)}. Quantum-vulnerable; the risk is future impersonation, not "
+                           "retroactive."),
+                         T("Actualizar a OpenSSH >= 10.6 (o paquete equivalente del fabricante), generar una clave "
+                           "de host ssh-mldsa44-ed25519 y ofrecerla en HostKey / HostKeyAlgorithms.\n"
+                           "Retirar las clásicas cuando todos los clientes la admitan.",
+                           "Upgrade to OpenSSH >= 10.6 (or the vendor's equivalent package), generate an "
+                           "ssh-mldsa44-ed25519 host key and offer it via HostKey / HostKeyAlgorithms.\n"
+                           "Remove the classical ones once every client supports it."),
+                         ["OPENSSH", "NSA2026", "IR8547"]))
     return out
 
 
@@ -490,9 +528,9 @@ RULE_TITLES = {
     "KEY-DSA": T("Claves DSA", "DSA keys"),
     "KEY-RSA-WEAK": T("Claves RSA menores de 2048 bits (comprometidas)", "RSA keys below 2048 bits (compromised)"),
     "KEY-EC-WEAK": T("Curvas elípticas menores de 256 bits", "Elliptic curves below 256 bits"),
-    "KEY-RSA-2048": T("RSA-2048: planificar migración", "RSA-2048: plan migration"),
-    "KEY-CLASSICAL-TRANSITIONAL": T("RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
-                                    "RSA >= 3072 / ECC / EdDSA: transitional until 2030"),
+    "KEY-RSA-2048": T("RSA-2048: migrar cuanto antes", "RSA-2048: migrate as soon as possible"),
+    "KEY-CLASSICAL-TRANSITIONAL": T("RSA >= 3072 / ECC / EdDSA: migrar cuanto antes",
+                                    "RSA >= 3072 / ECC / EdDSA: migrate as soon as possible"),
     "KEY-UNKNOWN": T("Claves privadas cifradas (algoritmo no visible)", "Encrypted private keys (algorithm hidden)"),
     "FW-ROT-CLASSICAL": T("Raíces de confianza de firmware / Secure Boot con algoritmo clásico",
                           "Firmware / Secure Boot roots of trust with classical algorithms"),
@@ -524,6 +562,9 @@ RULE_TITLES = {
     "SSH-HOSTKEY-WEAK": T("Algoritmos de host key SSH débiles", "Weak SSH host key algorithms"),
     "SSH-CIPHER-WEAK": T("Cifrados SSH débiles", "Weak SSH ciphers"),
     "SSH-MAC-WEAK": T("MAC SSH débiles", "Weak SSH MACs"),
+    "SSH-KEX-NOT-MLKEM": T("SSH poscuántico sin ML-KEM (FIPS 203)", "Post-quantum SSH without ML-KEM (FIPS 203)"),
+    "SSH-MAC-SHA1": T("MAC SSH con SHA-1", "SSH MACs using SHA-1"),
+    "SSH-HOSTKEY-PQC": T("Claves de host SSH poscuánticas", "Post-quantum SSH host keys"),
     "SSH-HOSTKEY-CLASSICAL": T("Claves de host SSH clásicas", "Classical SSH host keys"),
     "TLS-CHAIN-NOT-PUBLIC": T("Servicios externos con cadena no pública (CA privada o inspección TLS)",
                               "External services with non-public chains (private CA or TLS interception)"),

@@ -21,14 +21,15 @@ L = {
         "keys": "Claves", "firmware": "Firmware y Secure Boot", "baseline": "Cambios respecto al escaneo anterior",
         "coverage": "Cobertura y tareas fuera del alcance automático",
         "refs": "Referencias", "sev": "Severidad", "rule": "Regla", "asset": "Activo", "action": "Acción",
-        "affected": "activo(s) afectado(s)", "location": "Ubicación", "groups": "Grupos TLS 1.3",
+        "affected": "activos afectados", "affected_one": "activo afectado",
+        "hint_verbose": "Usa -v para ver los algoritmos afectados y cómo corregirlos.", "location": "Ubicación", "groups": "Grupos TLS 1.3",
         "versions": "Versiones", "kex_pqc": "KEX poscuántico", "yes": "sí", "no": "no",
         "key": "Clave", "sig": "Firma", "expires": "Caduca", "subject": "Sujeto", "issuer": "Emisor",
         "new": "Nuevos", "resolved": "Resueltos", "persisting": "Persisten", "unverified": "Sin verificar (activo no accesible o fuera de alcance)", "none": "Ninguno",
         "kind": "Tipo", "count": "Número", "why": "Motivo", "by_source": "Por origen del escaneo",
         "source": "Origen", "exposure": "Exposición", "assets": "Activos", "merged": "Informes consolidados",
         "exp": {"external": "externo", "internal": "interno", "host": "host", "unknown": "desconocido"},
-        "assets_total": "activos inventariados", "no_findings": "Sin hallazgos.",
+        "assets_total": "activos inventariados", "assets_total_one": "activo inventariado", "no_findings": "Sin hallazgos.",
         "disclaimer": ("Herramienta de apoyo al inventario. Los plazos y criterios proceden de las referencias "
                        "citadas; verifique su vigencia y adapte la clasificación a la vida útil de sus datos "
                        "(teorema de Mosca: X + Y > Z)."),
@@ -45,14 +46,15 @@ L = {
         "keys": "Keys", "firmware": "Firmware and Secure Boot", "baseline": "Changes since previous scan",
         "coverage": "Coverage and tasks outside automated scope",
         "refs": "References", "sev": "Severity", "rule": "Rule", "asset": "Asset", "action": "Action",
-        "affected": "affected assets", "location": "Location", "groups": "TLS 1.3 groups",
+        "affected": "affected assets", "affected_one": "affected asset",
+        "hint_verbose": "Use -v to see the affected algorithms and how to fix them.", "location": "Location", "groups": "TLS 1.3 groups",
         "versions": "Versions", "kex_pqc": "PQ key exchange", "yes": "yes", "no": "no",
         "key": "Key", "sig": "Signature", "expires": "Expires", "subject": "Subject", "issuer": "Issuer",
         "new": "New", "resolved": "Resolved", "persisting": "Persisting", "unverified": "Unverified (asset unreachable or out of scope)", "none": "None",
         "kind": "Kind", "count": "Count", "why": "Why", "by_source": "By scan source",
         "source": "Source", "exposure": "Exposure", "assets": "Assets", "merged": "Consolidated reports",
         "exp": {"external": "external", "internal": "internal", "host": "host", "unknown": "unknown"},
-        "assets_total": "assets inventoried", "no_findings": "No findings.",
+        "assets_total": "assets inventoried", "assets_total_one": "asset inventoried", "no_findings": "No findings.",
         "disclaimer": ("Inventory support tool. Dates and criteria come from the cited references; verify they "
                        "are current and adapt the classification to your data lifetime (Mosca: X + Y > Z)."),
     },
@@ -107,6 +109,16 @@ class C:
 SEV_COLOR = {"critical": "R", "high": "R", "medium": "Y", "low": "B", "info": "G"}
 
 
+def _plural(t: Dict, key: str, n: int) -> str:
+    return t[key + "_one"] if n == 1 else t[key]
+
+
+def _shared_detail(g: Dict) -> Optional[str]:
+    """The group's detail if every item has the same one, else None (then it is shown per item)."""
+    details = {item[3] for item in g["items"]}
+    return details.pop() if len(details) == 1 else None
+
+
 def group_actions(findings: List[Dict]) -> "OrderedDict[str, List[Dict]]":
     """horizon -> list of {rule, severity, title, action, locations}"""
     out: "OrderedDict[str, OrderedDict]" = OrderedDict((h, OrderedDict()) for h in HORIZON_ORDER)
@@ -115,11 +127,11 @@ def group_actions(findings: List[Dict]) -> "OrderedDict[str, List[Dict]]":
             continue
         g = out[f["horizon"]].setdefault(f["rule"], {
             "rule": f["rule"], "severity": f["severity"], "title": f.get("group_title") or f["title"],
-            "action": f["action"], "detail": f["detail"], "deadline": f.get("deadline"),
+            "action": f["action"], "deadline": f.get("deadline"),
             "refs": f.get("refs", []), "locations": [], "items": []})
         if f["location"] not in g["locations"]:
             g["locations"].append(f["location"])
-        g["items"].append((f["location"], f["title"], f.get("exposure", "unknown")))
+        g["items"].append((f["location"], f["title"], f.get("exposure", "unknown"), f["detail"]))
         if SEVERITIES.index(f["severity"]) < SEVERITIES.index(g["severity"]):
             g["severity"] = f["severity"]
     return OrderedDict((h, sorted(v.values(), key=lambda x: SEVERITIES.index(x["severity"])))
@@ -181,7 +193,7 @@ def console(report: Dict, verbose: bool = False) -> str:
             lines.append(f"{C.BO}{a['location']}{C.E}  {d.get('banner', '')}")
             lines.append(f"   {col}{t['kex_pqc']}: {', '.join(pqc) if pqc else t['no']}{C.E}")
     s = report["summary"]["by_severity"]
-    lines.append(f"\n{C.BO}{t['exec']}{C.E}: {len(report['assets'])} {t['assets_total']} | " + " | ".join(
+    lines.append(f"\n{C.BO}{t['exec']}{C.E}: {len(report['assets'])} {_plural(t, 'assets_total', len(report['assets']))} | " + " | ".join(
         f"{getattr(C, SEV_COLOR[k])}{sl[k]} {s[k]}{C.E}" for k in SEVERITIES))
     srcs = source_table(report)
     if len(srcs) > 1:
@@ -194,14 +206,18 @@ def console(report: Dict, verbose: bool = False) -> str:
         lines.append(f"\n{C.BO}[{HORIZONS[h][lang]}]{C.E}")
         for g in items:
             col = getattr(C, SEV_COLOR[g["severity"]])
-            lines.append(f"  {col}{sl[g['severity']]:<8}{C.E} {g['title']}  ({len(g['locations'])} {t['affected']})")
+            lines.append(f"  {col}{sl[g['severity']]:<8}{C.E} {g['title']}  ({len(g['locations'])} {_plural(t, 'affected', len(g['locations']))})")
             if verbose:
-                for loc, tt, ex in g["items"][:10]:
+                for loc, tt, ex, detail in g["items"][:10]:
                     lines.append(f"           - {loc}  ({t['exp'].get(ex, ex)})  [{tt}]")
+                    for dl in detail.splitlines():
+                        lines.append(f"             {dl}")
                 if len(g["items"]) > 10:
                     lines.append(f"           - ... (+{len(g['items']) - 10})")
                 for al in g["action"].splitlines():
                     lines.append(f"           > {al}")
+    if not verbose and group_actions(report["findings"]):
+        lines.append(f"\n{t['hint_verbose']}")
     if report.get("baseline"):
         b = report["baseline"]
         lines.append(f"\n{C.BO}{t['baseline']}{C.E}: {t['new']} {len(b['new'])} | {t['resolved']} "
@@ -245,16 +261,19 @@ def markdown(report: Dict) -> str:
         out += [f"#### {HORIZONS[h][lang]}", ""]
         for g in items:
             dl = f" - deadline {g['deadline']}" if g.get("deadline") else ""
-            out.append(f"**[{sl[g['severity']]}] {g['title']}** ({len(g['locations'])} {t['affected']}{dl})")
+            out.append(f"**[{sl[g['severity']]}] {g['title']}** ({len(g['locations'])} {_plural(t, 'affected', len(g['locations']))}{dl})")
             out.append("")
-            out.append(f"{t['why']}: {g['detail']}")
-            out.append("")
+            shared = _shared_detail(g)
+            if shared is not None:
+                out.append(f"{t['why']}: {shared}")
+                out.append("")
             out.append("```")
             out.append(g["action"])
             out.append("```")
             out.append("")
-            for loc, tt, ex in g["items"][:100]:
-                out.append(f"- `{loc}` ({t['exp'].get(ex, ex)}) - {tt}")
+            for loc, tt, ex, detail in g["items"][:100]:
+                extra = f": {detail}" if shared is None else ""
+                out.append(f"- `{loc}` ({t['exp'].get(ex, ex)}) - {tt}{extra}")
             if len(g["items"]) > 100:
                 out.append(f"- ... (+{len(g['items']) - 100})")
             out.append("")
@@ -351,7 +370,7 @@ def html_report(report: Dict) -> str:
          f"{_e(t['profile'])}: <code>{_e(m['profile'])}</code></div>",
          f"<div class='note'>{_e(t['disclaimer'])}</div>",
          f"<h2>{_e(t['exec'])}</h2><div class='cards'>",
-         f"<div class='card'><b>{len(report['assets'])}</b><span>{_e(t['assets_total'])}</span></div>"]
+         f"<div class='card'><b>{len(report['assets'])}</b><span>{_e(_plural(t, 'assets_total', len(report['assets'])))}</span></div>"]
     for k in SEVERITIES:
         p.append(f"<div class='card'><b>{s[k]}</b><span>{sl[k]}</span><div class='cbar {k}'></div></div>")
     p.append("</div>")
@@ -376,11 +395,14 @@ def html_report(report: Dict) -> str:
         p.append(f"<h3>{_e(HORIZONS[h][lang])}</h3>")
         for g in items:
             dl = f" <span class='dl'>&middot; deadline {_e(g['deadline'])}</span>" if g.get("deadline") else ""
+            shared = _shared_detail(g)
+            why = f"<div class='why'>{_e(shared)}</div>" if shared is not None else ""
             p.append(f"<details><summary><span class='sev {g['severity']}'>{sl[g['severity']]}</span> "
-                     f"{_e(g['title'])} <span class='dl'>({len(g['locations'])} {_e(t['affected'])})</span>{dl}"
-                     f"</summary><div class='why'>{_e(g['detail'])}</div><pre>{_e(g['action'])}</pre>"
+                     f"{_e(g['title'])} <span class='dl'>({len(g['locations'])} {_e(_plural(t, 'affected', len(g['locations'])))})</span>{dl}"
+                     f"</summary>{why}<pre>{_e(g['action'])}</pre>"
                      f"<div class='locs'>" + "<br>".join(f"<span class='exp {ex}'>{_e(t['exp'].get(ex, ex))}</span> <code>{_e(l)}</code> &middot; {_e(tt)}"
-                                  for l, tt, ex in g["items"][:300])
+                                  + (f": {_e(det)}" if shared is None else "")
+                                  for l, tt, ex, det in g["items"][:300])
                      + "</div>" + (f"<div class='why'>{_e('; '.join(g['refs']))}</div>" if g["refs"] else "")
                      + "</details>")
     if report.get("baseline"):
