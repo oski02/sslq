@@ -193,6 +193,14 @@ def key_rules(d: Dict, origin: str, profile: str, what_es: str, what_en: str) ->
                        "and disallowed after 2035."), ACT_CERT_PLAN, ["NSA2026", "IR8547", "SEGUINFO"],
                      deadline="2030-12-31"))
         return out
+    if (kt.startswith("RSA") and size >= 3072) or d.get("curve") in ("P-384", "P-521"):
+        out.append(F("KEY-CLASSICAL-STRONG", "medium", "plan-2030",
+                     T(f"{what_es}: {label} (transitorio)", f"{what_en}: {label} (transitional)"),
+                     T("No resiste a Shor, pero es la opción clásica más robusta: migrar antes de 2030; "
+                       "prohibido tras 2035.",
+                       "Does not resist Shor, but it is the stronger classical option: migrate before 2030; "
+                       "disallowed after 2035."), ACT_CERT_PLAN, ["IR8547"], deadline="2035-12-31"))
+        return out
     out.append(F("KEY-CLASSICAL-TRANSITIONAL", "high", "now",
                  T(f"{what_es}: {label} (migrar cuanto antes)", f"{what_en}: {label} (migrate as soon as possible)"),
                  T("Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. "
@@ -458,7 +466,9 @@ def ssh_rules(d: Dict, profile: str, from_config: bool = False) -> List[Dict]:
                          T("Firma híbrida ML-DSA-44 + Ed25519.", "Hybrid ML-DSA-44 + Ed25519 signature."),
                          T("Mantener.", "Keep."), ["OPENSSH", "FIPS203"]))
         if classical:
-            out.append(F("SSH-HOSTKEY-CLASSICAL", "high", "now",
+            # The RSA modulus size is not visible in KEXINIT, so rsa-sha2-* stays high.
+            strong = all(h.startswith(("ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521")) for h in classical)
+            out.append(F("SSH-HOSTKEY-CLASSICAL", "medium" if strong else "high", "plan-2030" if strong else "now",
                          T("Claves de host SSH clásicas", "Classical SSH host keys"),
                          T(f"{', '.join(classical)}. Vulnerables a computación cuántica; el riesgo es de "
                            "suplantación futura, no retroactivo.",
@@ -529,8 +539,10 @@ RULE_TITLES = {
     "KEY-RSA-WEAK": T("Claves RSA menores de 2048 bits (comprometidas)", "RSA keys below 2048 bits (compromised)"),
     "KEY-EC-WEAK": T("Curvas elípticas menores de 256 bits", "Elliptic curves below 256 bits"),
     "KEY-RSA-2048": T("RSA-2048: migrar cuanto antes", "RSA-2048: migrate as soon as possible"),
-    "KEY-CLASSICAL-TRANSITIONAL": T("RSA >= 3072 / ECC / EdDSA: migrar cuanto antes",
-                                    "RSA >= 3072 / ECC / EdDSA: migrate as soon as possible"),
+    "KEY-CLASSICAL-TRANSITIONAL": T("ECC de 256 bits, EdDSA y otras claves clásicas: migrar cuanto antes",
+                                    "256-bit ECC, EdDSA and other classical keys: migrate as soon as possible"),
+    "KEY-CLASSICAL-STRONG": T("RSA >= 3072 / P-384 / P-521: migrar antes de 2030",
+                              "RSA >= 3072 / P-384 / P-521: migrate before 2030"),
     "KEY-UNKNOWN": T("Claves privadas cifradas (algoritmo no visible)", "Encrypted private keys (algorithm hidden)"),
     "FW-ROT-CLASSICAL": T("Raíces de confianza de firmware / Secure Boot con algoritmo clásico",
                           "Firmware / Secure Boot roots of trust with classical algorithms"),

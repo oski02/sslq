@@ -32,7 +32,8 @@ L = {
         "assets_total": "activos inventariados", "assets_total_one": "activo inventariado", "no_findings": "Sin hallazgos.",
         "disclaimer": ("Herramienta de apoyo al inventario. Los plazos y criterios proceden de las referencias "
                        "citadas; verifique su vigencia y adapte la clasificación a la vida útil de sus datos "
-                       "(teorema de Mosca: X + Y > Z)."),
+                       "(teorema de Mosca: X + Y > Z). La severidad la asigna sslq con criterio propio: no es una "
+                       "clasificación oficial de la NSA ni del NIST."),
     },
     "en": {
         "title": "Cryptographic inventory and post-quantum transition plan",
@@ -56,7 +57,8 @@ L = {
         "exp": {"external": "external", "internal": "internal", "host": "host", "unknown": "unknown"},
         "assets_total": "assets inventoried", "assets_total_one": "asset inventoried", "no_findings": "No findings.",
         "disclaimer": ("Inventory support tool. Dates and criteria come from the cited references; verify they "
-                       "are current and adapt the classification to your data lifetime (Mosca: X + Y > Z)."),
+                       "are current and adapt the classification to your data lifetime (Mosca: X + Y > Z). Severity is "
+                       "assigned by sslq: it is not an official NSA or NIST rating."),
     },
 }
 

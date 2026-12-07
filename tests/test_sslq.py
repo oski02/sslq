@@ -129,8 +129,11 @@ def test_cert_classification_ladder():
         return rules_of({"kind": "certificate", "location": "l", "details": d, "context": ctx or {}})
     assert r(cert(key_size=1024))["KEY-RSA-WEAK"] == "critical"
     assert r(cert())["KEY-RSA-2048"] == "high"
-    assert r(cert(key_size=4096))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
-    assert r(cert(key_type="EC", key_size=384, curve="P-384"))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
+    for strong in (cert(key_size=3072), cert(key_size=4096), cert(key_type="EC", key_size=384, curve="P-384"),
+                   cert(key_type="EC", key_size=521, curve="P-521")):
+        assert r(strong)["KEY-CLASSICAL-STRONG"] == "medium"
+    assert r(cert(key_type="EC", key_size=256, curve="P-256"))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
+    assert r(cert(key_type="Ed25519", key_size=256))["KEY-CLASSICAL-TRANSITIONAL"] == "high"
     assert r(cert(key_type="EC", key_size=256, curve="P-256"),
              {"origin": "network", "position": "intermediate"})["CERT-CA-P256"] == "high"
     assert r(cert(sig_hash="SHA1"))["CERT-SIG-WEAK"] == "critical"
@@ -257,3 +260,11 @@ def test_post_quantum_ssh_host_key():
     a["details"]["hostkey"].append("ssh-ed25519")
     f = {x["rule"]: x for x in evaluate(a)}
     assert f["SSH-HOSTKEY-CLASSICAL"]["detail"]["es"].startswith("ssh-ed25519.")
+
+
+def test_ssh_p384_p521_host_keys_are_medium():
+    a = ssh()
+    a["details"]["hostkey"] = ["ecdsa-sha2-nistp384", "ecdsa-sha2-nistp521"]
+    assert rules_of(a)["SSH-HOSTKEY-CLASSICAL"] == "medium"
+    a["details"]["hostkey"].append("rsa-sha2-512")
+    assert rules_of(a)["SSH-HOSTKEY-CLASSICAL"] == "high"

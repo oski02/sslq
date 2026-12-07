@@ -96,10 +96,12 @@ Each finding has a severity, a horizon and an action:
 | Severity | Examples | Horizon |
 |---|---|---|
 | CRITICAL | RSA < 2048, DSA, MD5/SHA-1 signatures, SSLv3, NULL/EXPORT/RC4/anon suites, `ssh-dss`, `diffie-hellman-group1-sha1` | Immediate |
-| HIGH | **Classical-only key exchange on TLS/SSH** (harvest-now-decrypt-later, fixable today), no TLS 1.3, static RSA key exchange, TLS 1.0/1.1, expired certificates, **classical firmware / Secure Boot roots of trust** (NSA priority), public CA with ECDSA P-256 in the chain (Chrome, 2027-03-15), **any RSA or elliptic-curve key**, including SSH host keys (quantum-vulnerable) | Immediate / dated |
-| MEDIUM | ML-KEM supported but not preferred, certificates expiring in < 14 days, external service with a non-public chain | Plan before 2030 / immediate |
+| HIGH | **Classical-only key exchange on TLS/SSH** (harvest-now-decrypt-later, fixable today), no TLS 1.3, static RSA key exchange, TLS 1.0/1.1, expired certificates, **classical firmware / Secure Boot roots of trust** (NSA priority), public CA with ECDSA P-256 in the chain (Chrome, 2027-03-15), **RSA < 3072, 256-bit ECC, EdDSA** and classical SSH host keys (quantum-vulnerable) | Immediate / dated |
+| MEDIUM | RSA >= 3072, P-384, P-521, ML-KEM supported but not preferred, certificates expiring in < 14 days, external service with a non-public chain | Plan before 2030 / immediate |
 | LOW | Public certificates valid > 100 days | Before 2035 / 2027-03-15 |
 | INFO | ML-KEM / ML-DSA / SLH-DSA in use | Keep |
+
+Severity is sslq's own judgement, not an official NSA or NIST rating.
 
 `--profile cnsa2` applies NSA CNSA 2.0 instead: ML-KEM-1024 for key establishment, ML-DSA-87 for
 signatures, LMS/XMSS for firmware. `X25519MLKEM768` is fine for the public web but **does not meet
@@ -259,10 +261,11 @@ fixed and what could not be verified.
 | `SSH-KEX-WEAK`, `SSH-HOSTKEY-WEAK`, `SSH-CIPHER-WEAK`, `SSH-MAC-WEAK` | CRITICAL-MEDIUM | Legacy SSH algorithms |
 | `SSH-KEX-NOT-MLKEM` | LOW | Post-quantum SSH KEX offered, but no ML-KEM (e.g. only `sntrup761x25519`) |
 | `SSH-MAC-SHA1` | LOW | HMAC-SHA1 MACs offered |
-| `SSH-HOSTKEY-CLASSICAL` / `SSH-HOSTKEY-PQC` | HIGH / INFO | Classical / post-quantum (`ssh-mldsa44-ed25519`, OpenSSH 10.6+) SSH host keys |
+| `SSH-HOSTKEY-CLASSICAL` / `SSH-HOSTKEY-PQC` | HIGH (MEDIUM if only P-384/P-521) / INFO | Classical / post-quantum (`ssh-mldsa44-ed25519`, OpenSSH 10.6+) SSH host keys |
 | `KEY-RSA-WEAK`, `KEY-DSA`, `KEY-EC-WEAK` | CRITICAL | Broken key sizes or algorithms |
 | `KEY-RSA-2048` | HIGH | Migrate as soon as possible (NIST limit: 2030) |
-| `KEY-CLASSICAL-TRANSITIONAL` | HIGH | RSA >= 3072, ECC, EdDSA: migrate as soon as possible (disallowed after 2035) |
+| `KEY-CLASSICAL-TRANSITIONAL` | HIGH | 256-bit ECC, EdDSA and other classical keys: migrate as soon as possible (disallowed after 2035) |
+| `KEY-CLASSICAL-STRONG` | MEDIUM | RSA >= 3072, P-384, P-521: migrate before 2030 |
 | `KEY-PQC` | INFO | ML-DSA / SLH-DSA / ML-KEM key |
 | `CERT-SIG-WEAK` | CRITICAL | MD5/SHA-1 signature on a non-root certificate |
 | `CERT-EXPIRED` / `CERT-EXPIRING` | HIGH / MEDIUM | Expired / expiring in < 14 days |
