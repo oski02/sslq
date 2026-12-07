@@ -4,13 +4,13 @@
 - Perfil: `nist`
 - Alcance: {"network_targets": 0, "exposure": "auto", "host": false, "paths": [], "efi": false, "firmware": [], "merged": [{"file": "escaneo-red-interna.json", "label": "red-interna", "generated": "2026-12-06T19:53:36+00:00", "profile": "nist", "scope": {"network_targets": 5, "exposure": "auto", "host": false, "paths": [], "efi": false, "firmware": []}}, {"file": "escaneo-srv-web01.json", "label": "srv-web01", "generated": "2026-12-06T19:54:29+00:00", "profile": "nist", "scope": {"network_targets": 0, "exposure": "auto", "host": true, "paths": ["etc", "home"], "efi": true, "firmware": ["firmware/bmc-acme-x1.bin"]}}]}
 
-> Herramienta de apoyo al inventario. Los plazos y criterios proceden de las referencias citadas; verifique su vigencia y adapte la clasificación a la vida útil de sus datos (teorema de Mosca: X + Y > Z).
+> Herramienta de apoyo al inventario. Los plazos y criterios proceden de las referencias citadas; verifique su vigencia y adapte la clasificación a la vida útil de sus datos (teorema de Mosca: X + Y > Z). La severidad la asigna sslq con criterio propio: no es una clasificación oficial de la NSA ni del NIST.
 
 ## Resumen ejecutivo
 
 | CRÍTICO | ALTO | MEDIO | BAJO | INFO |
 |---|---|---|---|---|
-| 9 | 12 | 9 | 7 | 3 |
+| 9 | 23 | 5 | 4 | 3 |
 
 ## Alineación con la NSA (2/12/2026)
 
@@ -32,18 +32,18 @@
 
 | Origen | Exposición | Activos | CRÍTICO | ALTO | MEDIO |
 |---|---|---|---|---|---|
-| red-interna | interno | 8 | 3 | 7 | 3 |
-| srv-web01 | host | 15 | 6 | 5 | 6 |
+| red-interna | interno | 8 | 3 | 11 | 2 |
+| srv-web01 | host | 15 | 6 | 12 | 3 |
 
 ### Paso 2 - Evaluar el riesgo
 
-21 CRÍTICO/ALTO, 9 MEDIO, 7 BAJO.
+32 CRÍTICO/ALTO, 5 MEDIO, 4 BAJO.
 
 ### Paso 3 - Priorizar e implementar
 
 #### Inmediato (0-90 días)
 
-**[CRÍTICO] Claves DSA** (1 activo(s) afectado(s))
+**[CRÍTICO] Claves DSA** (1 activo afectado)
 
 Motivo: DSA está retirado (FIPS 186-5) y es vulnerable a computación cuántica.
 
@@ -53,7 +53,7 @@ Sustituir inmediatamente (Ed25519/ECDSA P-384 como transición, o PQC).
 
 - `home/deploy/.ssh/authorized_keys:2` (host) - Clave SSH autorizada: clave DSA
 
-**[CRÍTICO] Claves RSA menores de 2048 bits (comprometidas)** (5 activo(s) afectado(s))
+**[CRÍTICO] Claves RSA menores de 2048 bits (comprometidas)** (5 activos afectados)
 
 Motivo: RSA < 2048 debe considerarse comprometido (RSA-1024 con ataques asistidos por IA en 2026).
 
@@ -67,7 +67,7 @@ Reemplazar de inmediato y revocar; no reutilizar la clave.
 - `home/deploy/.ssh/id_rsa` (host) - Clave SSH: RSA de 1024 bits
 - `tls://legacy.acme.local:9444` (interno) - Certificado servidor: RSA de 1024 bits
 
-**[CRÍTICO] KEX SSH débiles (SHA-1 / grupo 1024)** (2 activo(s) afectado(s))
+**[CRÍTICO] KEX SSH débiles (SHA-1 / grupo 1024)** (2 activos afectados)
 
 Motivo: diffie-hellman-group14-sha1, diffie-hellman-group1-sha1
 
@@ -78,7 +78,7 @@ Eliminar KEX con SHA-1 o grupo de 1024 bits.
 - `etc/ssh/sshd_config` (host) - KEX SSH débiles
 - `ssh://bastion.acme.local:2222` (interno) - KEX SSH débiles
 
-**[CRÍTICO] Suites de cifrado débiles: ANON** (1 activo(s) afectado(s))
+**[CRÍTICO] Suites de cifrado débiles: ANON** (1 activo afectado)
 
 Motivo: Suite aceptada 0x0034.
 
@@ -88,7 +88,7 @@ Eliminar las suites ANON de la configuración.
 
 - `tls://legacy.acme.local:9444` (interno) - Cifrado débil aceptado: ANON
 
-**[ALTO] Certificados caducados** (4 activo(s) afectado(s))
+**[ALTO] Certificados caducados** (4 activos afectados)
 
 Motivo: Caducó el 2026-12-06T11:17:55+00:00.
 
@@ -101,7 +101,34 @@ Renovar o retirar. En Secure Boot, aplicar las actualizaciones de certificados d
 - `UEFI:db` (host) - Secure Boot db caducado (weak.local)
 - `firmware/bmc-acme-x1.bin@0xc350` (host) - Certificado embebido en firmware caducado (weak.local)
 
-**[ALTO] Cifrados SSH débiles** (2 activo(s) afectado(s))
+**[ALTO] ECC de 256 bits, EdDSA y otras claves clásicas: migrar cuanto antes** (5 activos afectados - deadline 2035-12-31)
+
+Motivo: Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Migrar cuanto antes; prohibido tras 2035.
+
+```
+Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.
+```
+
+- `etc/ssh/ssh_host_ed25519_key.pub:1` (host) - Clave SSH: Ed25519-256 (migrar cuanto antes)
+- `etc/ssl/acme/shop.crt` (host) - Certificado en disco: EC P-256 (migrar cuanto antes)
+- `home/deploy/.ssh/authorized_keys:1` (host) - Clave SSH autorizada: Ed25519-256 (migrar cuanto antes)
+- `home/deploy/.ssh/id_ecdsa` (host) - Clave SSH: EC P-256 (migrar cuanto antes)
+- `tls://shop.acme.local:9443` (interno) - Certificado raíz: EC P-256 (migrar cuanto antes)
+
+**[ALTO] RSA-2048: migrar cuanto antes** (4 activos afectados - deadline 2030-12-31)
+
+Motivo: Vulnerable a computación cuántica: migrar cuanto antes. Límite de NIST IR 8547: obsoleto tras 2030 y prohibido tras 2035.
+
+```
+Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.
+```
+
+- `etc/ssh/ssh_host_rsa_key` (host) - Clave SSH: RSA-2048 (migrar cuanto antes)
+- `etc/ssl/acme/shop.crt` (host) - Certificado en disco: RSA-2048 (migrar cuanto antes)
+- `etc/ssl/acme/shop.key` (host) - Clave en disco: RSA-2048 (migrar cuanto antes)
+- `tls://shop.acme.local:9443` (interno) - Certificado servidor: RSA-2048 (migrar cuanto antes)
+
+**[ALTO] Cifrados SSH débiles** (2 activos afectados)
 
 Motivo: aes128-cbc
 
@@ -112,7 +139,17 @@ Usar chacha20-poly1305, aes256-gcm o aes-ctr.
 - `etc/ssh/sshd_config` (host) - Cifrados SSH débiles
 - `ssh://bastion.acme.local:2222` (interno) - Cifrados SSH débiles
 
-**[ALTO] Algoritmos de host key SSH débiles** (2 activo(s) afectado(s))
+**[ALTO] Claves de host SSH clásicas** (2 activos afectados)
+
+```
+Actualizar a OpenSSH >= 10.6 (o paquete equivalente del fabricante), generar una clave de host ssh-mldsa44-ed25519 y ofrecerla en HostKey / HostKeyAlgorithms.
+Retirar las clásicas cuando todos los clientes la admitan.
+```
+
+- `ssh://bastion.acme.local:2222` (interno) - Claves de host SSH clásicas: rsa-sha2-512, ssh-rsa, ssh-ed25519. Vulnerables a computación cuántica; el riesgo es de suplantación futura, no retroactivo.
+- `ssh://git.acme.local:2223` (interno) - Claves de host SSH clásicas: ssh-ed25519. Vulnerables a computación cuántica; el riesgo es de suplantación futura, no retroactivo.
+
+**[ALTO] Algoritmos de host key SSH débiles** (2 activos afectados)
 
 Motivo: ssh-dss (DSA) o ssh-rsa (firma RSA con SHA-1).
 
@@ -123,9 +160,7 @@ Usar rsa-sha2-512/256 o ssh-ed25519 y retirar ssh-dss/ssh-rsa.
 - `etc/ssh/sshd_config` (host) - Algoritmo de host key débil: ssh-rsa
 - `ssh://bastion.acme.local:2222` (interno) - Algoritmo de host key débil: ssh-rsa
 
-**[ALTO] SSH sin intercambio de claves poscuántico** (2 activo(s) afectado(s))
-
-Motivo: La configuración fuerza solo KEX clásicos: sesiones SSH grabadas descifrables a futuro.
+**[ALTO] SSH sin intercambio de claves poscuántico** (2 activos afectados)
 
 ```
 Actualizar a OpenSSH >= 9.9 (mlkem768x25519-sha256; por defecto desde 10.0) y priorizarlo:
@@ -133,10 +168,10 @@ Actualizar a OpenSSH >= 9.9 (mlkem768x25519-sha256; por defecto desde 10.0) y pr
 En equipos de red/appliances: solicitar al fabricante soporte de KEX poscuántico.
 ```
 
-- `etc/ssh/sshd_config` (host) - SSH sin intercambio de claves poscuántico
-- `ssh://bastion.acme.local:2222` (interno) - SSH sin intercambio de claves poscuántico
+- `etc/ssh/sshd_config` (host) - SSH sin intercambio de claves poscuántico: La configuración fuerza solo KEX clásicos: sesiones SSH grabadas descifrables a futuro.
+- `ssh://bastion.acme.local:2222` (interno) - SSH sin intercambio de claves poscuántico: El servidor ofrece solo KEX clásicos: sesiones SSH grabadas descifrables a futuro.
 
-**[ALTO] TLS sin intercambio de claves poscuántico ('cosechar ahora, descifrar después')** (1 activo(s) afectado(s))
+**[ALTO] TLS sin intercambio de claves poscuántico ('cosechar ahora, descifrar después')** (1 activo afectado)
 
 Motivo: Grupos soportados: secp256r1, secp384r1, secp521r1, x25519, x448, ffdhe2048, ffdhe3072, ffdhe4096. El tráfico grabado hoy podrá descifrarse con un ordenador cuántico. Es la exposición corregible hoy.
 
@@ -151,7 +186,7 @@ Mantener X25519 como fallback para clientes antiguos.
 
 - `tls://legacy.acme.local:9444` (interno) - Intercambio de claves solo clásico (vulnerable a 'cosechar ahora, descifrar después')
 
-**[ALTO] TLS 1.0/1.1 habilitados** (1 activo(s) afectado(s))
+**[ALTO] TLS 1.0/1.1 habilitados** (1 activo afectado)
 
 Motivo: TLS 1.0/1.1 están deprecados (RFC 8996).
 
@@ -161,7 +196,7 @@ Permitir solo TLS 1.2 y 1.3.
 
 - `tls://legacy.acme.local:9444` (interno) - Protocolos obsoletos: TLSv1.0, TLSv1.1
 
-**[ALTO] Intercambio de claves RSA estático (sin secreto hacia adelante)** (1 activo(s) afectado(s))
+**[ALTO] Intercambio de claves RSA estático (sin secreto hacia adelante)** (1 activo afectado)
 
 Motivo: Suite aceptada 0x002F. Si la clave del certificado se rompe (cuántica o clásica), se descifra todo el tráfico grabado: máximo riesgo de 'cosechar ahora, descifrar después'.
 
@@ -171,21 +206,22 @@ Deshabilitar suites TLS_RSA_* y dejar solo (EC)DHE/TLS 1.3.
 
 - `tls://legacy.acme.local:9444` (interno) - Intercambio de claves RSA estático (sin secreto perfecto hacia adelante)
 
-**[MEDIO] MAC SSH débiles** (3 activo(s) afectado(s))
-
-Motivo: hmac-md5
+**[MEDIO] MAC SSH débiles** (3 activos afectados)
 
 ```
-Usar hmac-sha2-*-etm.
+En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:
+  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*
+Validar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.
+Los clientes muy antiguos pueden dejar de conectar.
 ```
 
-- `etc/ssh/sshd_config` (host) - MAC SSH débiles
-- `ssh://bastion.acme.local:2222` (interno) - MAC SSH débiles
-- `ssh://git.acme.local:2223` (interno) - MAC SSH débiles
+- `etc/ssh/sshd_config` (host) - MAC SSH débiles: hmac-md5
+- `ssh://bastion.acme.local:2222` (interno) - MAC SSH débiles: hmac-md5
+- `ssh://git.acme.local:2223` (interno) - MAC SSH débiles: umac-64-etm@openssh.com, umac-64@openssh.com
 
 #### Planificar: completar antes de 2030
 
-**[ALTO] Raíces de confianza de firmware / Secure Boot con algoritmo clásico** (1 activo(s) afectado(s))
+**[ALTO] Raíces de confianza de firmware / Secure Boot con algoritmo clásico** (1 activo afectado)
 
 Motivo: La NSA prioriza firmas de firmware y raíces de confianza en hardware: suelen no ser actualizables durante la vida útil del equipo.
 
@@ -195,45 +231,30 @@ Raíz de confianza de firmware con algoritmo clásico (prioridad NSA). Solicitar
 
 - `firmware/bmc-acme-x1.bin@0x1137a` (host) - Certificado embebido en firmware: EC P-256 (vulnerable a computación cuántica)
 
-**[MEDIO] RSA-2048: planificar migración** (4 activo(s) afectado(s) - deadline 2030-12-31)
+**[BAJO] SSH poscuántico sin ML-KEM (FIPS 203)** (1 activo afectado)
 
-Motivo: Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).
-
-```
-Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.
-```
-
-- `etc/ssh/ssh_host_rsa_key` (host) - Clave SSH: RSA-2048 (planificar)
-- `etc/ssl/acme/shop.crt` (host) - Certificado en disco: RSA-2048 (planificar)
-- `etc/ssl/acme/shop.key` (host) - Clave en disco: RSA-2048 (planificar)
-- `tls://shop.acme.local:9443` (interno) - Certificado servidor: RSA-2048 (planificar)
-
-#### Transitorio: migrar antes de 2035
-
-**[BAJO] RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030** (5 activo(s) afectado(s) - deadline 2035-12-31)
-
-Motivo: Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.
+Motivo: sntrup761x25519-sha512@openssh.com: híbrido poscuántico, pero no es el estándar de NIST.
 
 ```
-Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.
+Actualizar a OpenSSH >= 9.9 (mlkem768x25519-sha256; por defecto desde 10.0) y priorizarlo:
+  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256
+En equipos de red/appliances: solicitar al fabricante soporte de KEX poscuántico.
 ```
 
-- `etc/ssh/ssh_host_ed25519_key.pub:1` (host) - Clave SSH: Ed25519-256 (transitorio)
-- `etc/ssl/acme/shop.crt` (host) - Certificado en disco: EC P-256 (transitorio)
-- `home/deploy/.ssh/authorized_keys:1` (host) - Clave SSH autorizada: Ed25519-256 (transitorio)
-- `home/deploy/.ssh/id_ecdsa` (host) - Clave SSH: EC P-256 (transitorio)
-- `tls://shop.acme.local:9443` (interno) - Certificado raíz: EC P-256 (transitorio)
+- `ssh://git.acme.local:2223` (interno) - SSH poscuántico sin ML-KEM (FIPS 203)
 
-**[BAJO] Claves de host SSH clásicas** (2 activo(s) afectado(s))
-
-Motivo: rsa-sha2-512, ssh-rsa, ssh-ed25519. Aún no hay claves de host PQC estandarizadas en OpenSSH; el riesgo es de suplantación futura, no retroactivo.
+**[BAJO] MAC SSH con SHA-1** (3 activos afectados)
 
 ```
-Inventariar y monitorizar; priorizar el KEX poscuántico.
+En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:
+  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*
+Validar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.
+Los clientes muy antiguos pueden dejar de conectar.
 ```
 
-- `ssh://bastion.acme.local:2222` (interno) - Claves de host SSH clásicas
-- `ssh://git.acme.local:2223` (interno) - Claves de host SSH clásicas
+- `etc/ssh/sshd_config` (host) - MAC SSH con SHA-1: hmac-sha1
+- `ssh://bastion.acme.local:2222` (interno) - MAC SSH con SHA-1: hmac-sha1
+- `ssh://git.acme.local:2223` (interno) - MAC SSH con SHA-1: hmac-sha1, hmac-sha1-etm@openssh.com
 
 ## Detalle de hallazgos
 
@@ -251,8 +272,19 @@ Inventariar y monitorizar; priorizar el KEX poscuántico.
 | ALTO | CERT-EXPIRED | `etc/ssl/acme/legacy-vpn.crt` | Certificado en disco caducado (weak.local) |
 | ALTO | CERT-EXPIRED | `tls://legacy.acme.local:9444` | Certificado servidor caducado (weak.local) |
 | ALTO | FW-ROT-CLASSICAL | `firmware/bmc-acme-x1.bin@0x1137a` | Certificado embebido en firmware: EC P-256 (vulnerable a computación cuántica) |
+| ALTO | KEY-CLASSICAL-TRANSITIONAL | `etc/ssh/ssh_host_ed25519_key.pub:1` | Clave SSH: Ed25519-256 (migrar cuanto antes) |
+| ALTO | KEY-CLASSICAL-TRANSITIONAL | `etc/ssl/acme/shop.crt` | Certificado en disco: EC P-256 (migrar cuanto antes) |
+| ALTO | KEY-CLASSICAL-TRANSITIONAL | `home/deploy/.ssh/authorized_keys:1` | Clave SSH autorizada: Ed25519-256 (migrar cuanto antes) |
+| ALTO | KEY-CLASSICAL-TRANSITIONAL | `home/deploy/.ssh/id_ecdsa` | Clave SSH: EC P-256 (migrar cuanto antes) |
+| ALTO | KEY-CLASSICAL-TRANSITIONAL | `tls://shop.acme.local:9443` | Certificado raíz: EC P-256 (migrar cuanto antes) |
+| ALTO | KEY-RSA-2048 | `etc/ssh/ssh_host_rsa_key` | Clave SSH: RSA-2048 (migrar cuanto antes) |
+| ALTO | KEY-RSA-2048 | `etc/ssl/acme/shop.crt` | Certificado en disco: RSA-2048 (migrar cuanto antes) |
+| ALTO | KEY-RSA-2048 | `etc/ssl/acme/shop.key` | Clave en disco: RSA-2048 (migrar cuanto antes) |
+| ALTO | KEY-RSA-2048 | `tls://shop.acme.local:9443` | Certificado servidor: RSA-2048 (migrar cuanto antes) |
 | ALTO | SSH-CIPHER-WEAK | `etc/ssh/sshd_config` | Cifrados SSH débiles |
 | ALTO | SSH-CIPHER-WEAK | `ssh://bastion.acme.local:2222` | Cifrados SSH débiles |
+| ALTO | SSH-HOSTKEY-CLASSICAL | `ssh://bastion.acme.local:2222` | Claves de host SSH clásicas |
+| ALTO | SSH-HOSTKEY-CLASSICAL | `ssh://git.acme.local:2223` | Claves de host SSH clásicas |
 | ALTO | SSH-HOSTKEY-WEAK | `etc/ssh/sshd_config` | Algoritmo de host key débil: ssh-rsa |
 | ALTO | SSH-HOSTKEY-WEAK | `ssh://bastion.acme.local:2222` | Algoritmo de host key débil: ssh-rsa |
 | ALTO | SSH-KEX-CLASSICAL | `etc/ssh/sshd_config` | SSH sin intercambio de claves poscuántico |
@@ -262,20 +294,13 @@ Inventariar y monitorizar; priorizar el KEX poscuántico.
 | ALTO | TLS-RSA-KEX | `tls://legacy.acme.local:9444` | Intercambio de claves RSA estático (sin secreto perfecto hacia adelante) |
 | MEDIO | CERT-EXPIRED | `UEFI:db` | Secure Boot db caducado (weak.local) |
 | MEDIO | CERT-EXPIRED | `firmware/bmc-acme-x1.bin@0xc350` | Certificado embebido en firmware caducado (weak.local) |
-| MEDIO | KEY-RSA-2048 | `etc/ssh/ssh_host_rsa_key` | Clave SSH: RSA-2048 (planificar) |
-| MEDIO | KEY-RSA-2048 | `etc/ssl/acme/shop.crt` | Certificado en disco: RSA-2048 (planificar) |
-| MEDIO | KEY-RSA-2048 | `etc/ssl/acme/shop.key` | Clave en disco: RSA-2048 (planificar) |
-| MEDIO | KEY-RSA-2048 | `tls://shop.acme.local:9443` | Certificado servidor: RSA-2048 (planificar) |
 | MEDIO | SSH-MAC-WEAK | `etc/ssh/sshd_config` | MAC SSH débiles |
 | MEDIO | SSH-MAC-WEAK | `ssh://bastion.acme.local:2222` | MAC SSH débiles |
 | MEDIO | SSH-MAC-WEAK | `ssh://git.acme.local:2223` | MAC SSH débiles |
-| BAJO | KEY-CLASSICAL-TRANSITIONAL | `etc/ssh/ssh_host_ed25519_key.pub:1` | Clave SSH: Ed25519-256 (transitorio) |
-| BAJO | KEY-CLASSICAL-TRANSITIONAL | `etc/ssl/acme/shop.crt` | Certificado en disco: EC P-256 (transitorio) |
-| BAJO | KEY-CLASSICAL-TRANSITIONAL | `home/deploy/.ssh/authorized_keys:1` | Clave SSH autorizada: Ed25519-256 (transitorio) |
-| BAJO | KEY-CLASSICAL-TRANSITIONAL | `home/deploy/.ssh/id_ecdsa` | Clave SSH: EC P-256 (transitorio) |
-| BAJO | KEY-CLASSICAL-TRANSITIONAL | `tls://shop.acme.local:9443` | Certificado raíz: EC P-256 (transitorio) |
-| BAJO | SSH-HOSTKEY-CLASSICAL | `ssh://bastion.acme.local:2222` | Claves de host SSH clásicas |
-| BAJO | SSH-HOSTKEY-CLASSICAL | `ssh://git.acme.local:2223` | Claves de host SSH clásicas |
+| BAJO | SSH-KEX-NOT-MLKEM | `ssh://git.acme.local:2223` | SSH poscuántico sin ML-KEM (FIPS 203) |
+| BAJO | SSH-MAC-SHA1 | `etc/ssh/sshd_config` | MAC SSH con SHA-1 |
+| BAJO | SSH-MAC-SHA1 | `ssh://bastion.acme.local:2222` | MAC SSH con SHA-1 |
+| BAJO | SSH-MAC-SHA1 | `ssh://git.acme.local:2223` | MAC SSH con SHA-1 |
 | INFO | SSH-KEX-PQC | `ssh://git.acme.local:2223` | SSH con KEX poscuántico: sntrup761x25519-sha512@openssh.com |
 | INFO | TLS-KEX-PQC | `smtp+tls://mail.acme.local:2525` | Intercambio de claves poscuántico: X25519MLKEM768 |
 | INFO | TLS-KEX-PQC | `tls://shop.acme.local:9443` | Intercambio de claves poscuántico: X25519MLKEM768 |
@@ -341,6 +366,7 @@ Inventariar y monitorizar; priorizar el KEX poscuántico.
 - NIST SP 800-208 - Stateful hash-based signatures (LMS/XMSS)
 - NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography
 - NSA CNSA 2.0 - Commercial National Security Algorithm Suite 2.0
+- OpenSSH release notes (10.6, 2026-10-06) - https://www.openssh.com/releasenotes.html
 - RFC 7465 - Prohibiting RC4 Cipher Suites
 - RFC 8996 - Deprecating TLS 1.0 and TLS 1.1
 - RFC 9142 - Key Exchange Method Updates for SSH

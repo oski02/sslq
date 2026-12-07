@@ -48,6 +48,9 @@ ssh://bastion.acme.local:2222
 ssh://git.acme.local:2223
 ```
 
+Los informes publicados se han reevaluado con las reglas actuales a partir de los datos guardados de
+ese escaneo (sin volver a escanear), conservando sus fechas originales.
+
 ## Qué muestra
 
 - `shop` y `mail` ya negocian **X25519MLKEM768**; `legacy` solo clásico, con TLS 1.0/1.1, suites

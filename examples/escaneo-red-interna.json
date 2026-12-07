@@ -21,15 +21,14 @@
   "summary": {
     "by_severity": {
       "critical": 3,
-      "high": 7,
-      "medium": 3,
+      "high": 11,
+      "medium": 2,
       "low": 3,
       "info": 3
     },
     "by_horizon": {
-      "now": 12,
-      "plan-2030": 1,
-      "plan-2035": 3
+      "now": 16,
+      "plan-2030": 3
     }
   },
   "assets": [
@@ -553,6 +552,54 @@
       "id": "CERT-EXPIRED|cert:f616517175fe74fbd5940c9aac3b0203e1ae531ad7bdd1a4740ca4df6ffe5486"
     },
     {
+      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": "2035-12-31",
+      "title": "Certificado raíz: EC P-256 (migrar cuanto antes)",
+      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Migrar cuanto antes; prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "ECC de 256 bits, EdDSA y otras claves clásicas: migrar cuanto antes",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
+      "asset_kind": "certificate",
+      "location": "tls://shop.acme.local:9443",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "KEY-CLASSICAL-TRANSITIONAL|cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
+    },
+    {
+      "rule": "KEY-RSA-2048",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": "2030-12-31",
+      "title": "Certificado servidor: RSA-2048 (migrar cuanto antes)",
+      "detail": "Vulnerable a computación cuántica: migrar cuanto antes. Límite de NIST IR 8547: obsoleto tras 2030 y prohibido tras 2035.",
+      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
+      "refs": [
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
+        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
+      ],
+      "group_title": "RSA-2048: migrar cuanto antes",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
+      "asset_kind": "certificate",
+      "location": "tls://shop.acme.local:9443",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "KEY-RSA-2048|cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
+    },
+    {
       "rule": "SSH-CIPHER-WEAK",
       "severity": "high",
       "horizon": "now",
@@ -571,6 +618,54 @@
         "red-interna"
       ],
       "id": "SSH-CIPHER-WEAK|ssh:bastion.acme.local:2222"
+    },
+    {
+      "rule": "SSH-HOSTKEY-CLASSICAL",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Claves de host SSH clásicas",
+      "detail": "rsa-sha2-512, ssh-rsa, ssh-ed25519. Vulnerables a computación cuántica; el riesgo es de suplantación futura, no retroactivo.",
+      "action": "Actualizar a OpenSSH >= 10.6 (o paquete equivalente del fabricante), generar una clave de host ssh-mldsa44-ed25519 y ofrecerla en HostKey / HostKeyAlgorithms.\nRetirar las clásicas cuando todos los clientes la admitan.",
+      "refs": [
+        "OpenSSH release notes (10.6, 2026-10-06) - https://www.openssh.com/releasenotes.html",
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves de host SSH clásicas",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh:bastion.acme.local:2222",
+      "asset_kind": "ssh-service",
+      "location": "ssh://bastion.acme.local:2222",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "SSH-HOSTKEY-CLASSICAL|ssh:bastion.acme.local:2222"
+    },
+    {
+      "rule": "SSH-HOSTKEY-CLASSICAL",
+      "severity": "high",
+      "horizon": "now",
+      "deadline": null,
+      "title": "Claves de host SSH clásicas",
+      "detail": "ssh-ed25519. Vulnerables a computación cuántica; el riesgo es de suplantación futura, no retroactivo.",
+      "action": "Actualizar a OpenSSH >= 10.6 (o paquete equivalente del fabricante), generar una clave de host ssh-mldsa44-ed25519 y ofrecerla en HostKey / HostKeyAlgorithms.\nRetirar las clásicas cuando todos los clientes la admitan.",
+      "refs": [
+        "OpenSSH release notes (10.6, 2026-10-06) - https://www.openssh.com/releasenotes.html",
+        "NSA (2026-12-02) - NSA Advises Immediate Transition to Post-Quantum Cryptography",
+        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+      ],
+      "group_title": "Claves de host SSH clásicas",
+      "horizon_label": "Inmediato (0-90 días)",
+      "asset_id": "ssh:git.acme.local:2223",
+      "asset_kind": "ssh-service",
+      "location": "ssh://git.acme.local:2223",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "SSH-HOSTKEY-CLASSICAL|ssh:git.acme.local:2223"
     },
     {
       "rule": "SSH-HOSTKEY-WEAK",
@@ -687,36 +782,13 @@
       "id": "TLS-RSA-KEX|tls:legacy.acme.local:9444"
     },
     {
-      "rule": "KEY-RSA-2048",
-      "severity": "medium",
-      "horizon": "plan-2030",
-      "deadline": "2030-12-31",
-      "title": "Certificado servidor: RSA-2048 (planificar)",
-      "detail": "Seguro hoy frente a ataques clásicos; obsoleto tras 2030 y prohibido tras 2035 (NIST IR 8547).",
-      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
-      "refs": [
-        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
-        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
-      ],
-      "group_title": "RSA-2048: planificar migración",
-      "horizon_label": "Planificar: completar antes de 2030",
-      "asset_id": "cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0",
-      "asset_kind": "certificate",
-      "location": "tls://shop.acme.local:9443",
-      "exposure": "internal",
-      "sources": [
-        "red-interna"
-      ],
-      "id": "KEY-RSA-2048|cert:3459d8d2bb4fc04cef404790c4952ab262aa05141586bf5f1c63001ff60690e0"
-    },
-    {
       "rule": "SSH-MAC-WEAK",
       "severity": "medium",
       "horizon": "now",
       "deadline": null,
       "title": "MAC SSH débiles",
       "detail": "hmac-md5",
-      "action": "Usar hmac-sha2-*-etm.",
+      "action": "En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:\n  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\nValidar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.\nLos clientes muy antiguos pueden dejar de conectar.",
       "refs": [],
       "group_title": "MAC SSH débiles",
       "horizon_label": "Inmediato (0-90 días)",
@@ -736,7 +808,7 @@
       "deadline": null,
       "title": "MAC SSH débiles",
       "detail": "umac-64-etm@openssh.com, umac-64@openssh.com",
-      "action": "Usar hmac-sha2-*-etm.",
+      "action": "En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:\n  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\nValidar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.\nLos clientes muy antiguos pueden dejar de conectar.",
       "refs": [],
       "group_title": "MAC SSH débiles",
       "horizon_label": "Inmediato (0-90 días)",
@@ -750,63 +822,18 @@
       "id": "SSH-MAC-WEAK|ssh:git.acme.local:2223"
     },
     {
-      "rule": "KEY-CLASSICAL-TRANSITIONAL",
+      "rule": "SSH-KEX-NOT-MLKEM",
       "severity": "low",
-      "horizon": "plan-2035",
-      "deadline": "2035-12-31",
-      "title": "Certificado raíz: EC P-256 (transitorio)",
-      "detail": "Más bits o ECC no resisten a Shor: solo compran tiempo frente al criptoanálisis clásico. Aceptable hasta 2030; prohibido tras 2035.",
-      "action": "Registrar en el plan de migración: identificar propietario, vida útil de los datos que protege y dependencias (CA emisora, clientes, HSM). Preparar la sustitución por ML-DSA (FIPS 204) o esquemas híbridos cuando la CA/PKI y los clientes lo soporten; en web pública, seguir la adopción de Merkle Tree Certificates.",
-      "refs": [
-        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards",
-        "Segu-Info (2026-12-04) - Preparación para la transición a la criptografía poscuántica"
-      ],
-      "group_title": "RSA >= 3072 / ECC / EdDSA: transitorio hasta 2030",
-      "horizon_label": "Transitorio: migrar antes de 2035",
-      "asset_id": "cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5",
-      "asset_kind": "certificate",
-      "location": "tls://shop.acme.local:9443",
-      "exposure": "internal",
-      "sources": [
-        "red-interna"
-      ],
-      "id": "KEY-CLASSICAL-TRANSITIONAL|cert:a31aa1a95a783ae846a1e0d485ad946fb7c2cb4395ba0afa004c78ba6495d0b5"
-    },
-    {
-      "rule": "SSH-HOSTKEY-CLASSICAL",
-      "severity": "low",
-      "horizon": "plan-2035",
+      "horizon": "plan-2030",
       "deadline": null,
-      "title": "Claves de host SSH clásicas",
-      "detail": "rsa-sha2-512, ssh-rsa, ssh-ed25519. Aún no hay claves de host PQC estandarizadas en OpenSSH; el riesgo es de suplantación futura, no retroactivo.",
-      "action": "Inventariar y monitorizar; priorizar el KEX poscuántico.",
+      "title": "SSH poscuántico sin ML-KEM (FIPS 203)",
+      "detail": "sntrup761x25519-sha512@openssh.com: híbrido poscuántico, pero no es el estándar de NIST.",
+      "action": "Actualizar a OpenSSH >= 9.9 (mlkem768x25519-sha256; por defecto desde 10.0) y priorizarlo:\n  KexAlgorithms mlkem768x25519-sha256,sntrup761x25519-sha512,curve25519-sha256\nEn equipos de red/appliances: solicitar al fabricante soporte de KEX poscuántico.",
       "refs": [
-        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
+        "FIPS 203 ML-KEM / FIPS 204 ML-DSA / FIPS 205 SLH-DSA"
       ],
-      "group_title": "Claves de host SSH clásicas",
-      "horizon_label": "Transitorio: migrar antes de 2035",
-      "asset_id": "ssh:bastion.acme.local:2222",
-      "asset_kind": "ssh-service",
-      "location": "ssh://bastion.acme.local:2222",
-      "exposure": "internal",
-      "sources": [
-        "red-interna"
-      ],
-      "id": "SSH-HOSTKEY-CLASSICAL|ssh:bastion.acme.local:2222"
-    },
-    {
-      "rule": "SSH-HOSTKEY-CLASSICAL",
-      "severity": "low",
-      "horizon": "plan-2035",
-      "deadline": null,
-      "title": "Claves de host SSH clásicas",
-      "detail": "ssh-ed25519. Aún no hay claves de host PQC estandarizadas en OpenSSH; el riesgo es de suplantación futura, no retroactivo.",
-      "action": "Inventariar y monitorizar; priorizar el KEX poscuántico.",
-      "refs": [
-        "NIST IR 8547 - Transition to Post-Quantum Cryptography Standards"
-      ],
-      "group_title": "Claves de host SSH clásicas",
-      "horizon_label": "Transitorio: migrar antes de 2035",
+      "group_title": "SSH poscuántico sin ML-KEM (FIPS 203)",
+      "horizon_label": "Planificar: completar antes de 2030",
       "asset_id": "ssh:git.acme.local:2223",
       "asset_kind": "ssh-service",
       "location": "ssh://git.acme.local:2223",
@@ -814,7 +841,47 @@
       "sources": [
         "red-interna"
       ],
-      "id": "SSH-HOSTKEY-CLASSICAL|ssh:git.acme.local:2223"
+      "id": "SSH-KEX-NOT-MLKEM|ssh:git.acme.local:2223"
+    },
+    {
+      "rule": "SSH-MAC-SHA1",
+      "severity": "low",
+      "horizon": "plan-2030",
+      "deadline": null,
+      "title": "MAC SSH con SHA-1",
+      "detail": "hmac-sha1",
+      "action": "En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:\n  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\nValidar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.\nLos clientes muy antiguos pueden dejar de conectar.",
+      "refs": [],
+      "group_title": "MAC SSH con SHA-1",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "ssh:bastion.acme.local:2222",
+      "asset_kind": "ssh-service",
+      "location": "ssh://bastion.acme.local:2222",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "SSH-MAC-SHA1|ssh:bastion.acme.local:2222"
+    },
+    {
+      "rule": "SSH-MAC-SHA1",
+      "severity": "low",
+      "horizon": "plan-2030",
+      "deadline": null,
+      "title": "MAC SSH con SHA-1",
+      "detail": "hmac-sha1, hmac-sha1-etm@openssh.com",
+      "action": "En sshd_config (o en un fichero de sshd_config.d), retirar los MAC débiles y con SHA-1:\n  MACs -hmac-md5*,hmac-ripemd*,*-96*,umac-64*,hmac-sha1*\nValidar con 'sshd -t', recargar el servicio y comprobar antes de cerrar la sesión actual.\nLos clientes muy antiguos pueden dejar de conectar.",
+      "refs": [],
+      "group_title": "MAC SSH con SHA-1",
+      "horizon_label": "Planificar: completar antes de 2030",
+      "asset_id": "ssh:git.acme.local:2223",
+      "asset_kind": "ssh-service",
+      "location": "ssh://git.acme.local:2223",
+      "exposure": "internal",
+      "sources": [
+        "red-interna"
+      ],
+      "id": "SSH-MAC-SHA1|ssh:git.acme.local:2223"
     },
     {
       "rule": "SSH-KEX-PQC",
