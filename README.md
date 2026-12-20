@@ -331,7 +331,7 @@ action, refs)` and add a generic title to `RULE_TITLES`.
 * RFC 8446 (TLS 1.3), RFC 8996 (TLS 1.0/1.1 deprecation), RFC 9142 (SSH key exchange updates)
 * Segu-Info, *Preparación para la transición a la criptografía poscuántica* (2026-12-04)
 
-Only scan systems you are authorised to assess.
+Only scan systems you own or are explicitly authorised to assess.
 
 ## License
 
